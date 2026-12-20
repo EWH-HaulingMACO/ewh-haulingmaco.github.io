@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EWH Hauling MACO</title>
+<meta name="apple-mobile-web-app-title" content="EWH Hauling MACO">
+<meta name="theme-color" content="#0E5B5B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F6F5;color:#12211F;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#0E5B5B;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}
+header p{margin:0;font-size:12px;color:#CFE3E0}
+main{padding:14px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+main.lebar{max-width:1100px}
+h2{margin:0;font-size:18px}
+.card{background:#fff;border:1px solid #D5DEDB;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:11px;font-weight:700;color:#4A5956;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.muted{color:#4A5956;font-size:13px;margin:0}
+.btn{min-height:46px;border:0;border-radius:12px;font:600 15px system-ui,sans-serif;cursor:pointer;padding:0 16px;background:#0E5B5B;color:#fff}
+.btn:disabled{background:#C9D2D0;color:#4A5956;cursor:not-allowed}
+.btn.sek{background:#EEF3F2;color:#0E5B5B;border:1px solid #B8C4C1}
+.btn.mrh{background:#FDE8E6;color:#A1231B}
+.btn.hjau{background:#1B6B3E}
+.btn.hjau:disabled{background:#C9D2D0;color:#4A5956}
+.btn.kcl{min-height:40px;font-size:13px;padding:0 12px}
+.btn.teks{background:transparent;color:#F0B44C;min-height:36px;padding:0 6px}
+.in{min-height:44px;border:1px solid #B8C4C1;border-radius:10px;padding:0 12px;font:15px system-ui,sans-serif;width:100%;background:#fff;color:#12211F}
+label.f{display:flex;flex-direction:column;gap:6px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.ck input{width:22px;height:22px;accent-color:#0E5B5B;flex:none}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;align-self:flex-start}
+.ok{background:#E3F4EA;color:#1B6B3E}.wrn{background:#FFF1DB;color:#7A4100}.bad{background:#FDE8E6;color:#A1231B}.abu{background:#EEF3F2;color:#33423F}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.req{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.big{font-size:26px;font-weight:700;margin:0}
+.alarm{background:#F0B44C;color:#2A1A00;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.notif{background:#12211F;color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:4px;background:#0A4646;padding:4px;border-radius:12px;flex-wrap:wrap}
+.tab{flex:1;min-height:40px;border:0;background:transparent;color:#D6E6E4;font:600 13px system-ui,sans-serif;border-radius:9px;cursor:pointer;white-space:nowrap;padding:0 8px}
+.tab.on{background:#fff;color:#0E5B5B}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:#fff;border:1px solid #D5DEDB;border-radius:12px;overflow:hidden}
+th,td{padding:8px;border-bottom:1px solid #E4EAE8;text-align:left;white-space:nowrap}
+th{background:#EEF3F2;color:#4A5956;font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#12211F;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:92vw;display:none;z-index:9}
+#toast.err{background:#A1231B}
+.foto{display:flex;align-items:center;gap:10px;margin:-2px 0 4px 34px}
+.foto img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #B8C4C1}
+.fkosong{font-size:12px;color:#7A4100}
+.fbtn{display:inline-flex;align-items:center;cursor:pointer}
+.lihat{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.lihat>div{max-width:min(92vw,720px)}
+.lihat img{max-width:100%;max-height:75vh;border-radius:10px;display:block}
+.spin{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>EWH Hauling MACO</h1><p id="sub">Uji coba · Section Production Hauling</p></div>
+  <div id="hdrBtn"></div>
+</header>
+<main id="app"><div class="card"><p class="muted">Memuat…</p></div></main>
+<div id="toast" role="status"></div>
+<script>
+var S = {
+  token: localStorage.getItem('ewh_token') || '',
+  user: JSON.parse(localStorage.getItem('ewh_user') || 'null'),
+  view: '', data: null, unit: localStorage.getItem('ewh_unit') || '', gel: '1', rit2: false,
+  pw: {}, rest: { area: '', foto: '' }, fc: { area: '', foto: '' }, atab: 'rekap', q: '', alarmOpen: false, offline: false, cacheT: 0, pasang: null, gagal: JSON.parse(localStorage.getItem('ewh_gagal') || '[]'), notifs: [], mpsPreview: null, edit: null
+};
+var app = document.getElementById('app');
+
+/* ---------- utilitas ---------- */
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(m, err) { var t = document.getElementById('toast'); t.textContent = m; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, err ? 6000 : 3500); }
+function diAppsScript() { return typeof google !== 'undefined' && google.script && google.script.run; }
+function apiUrl() { var u = String(window.EWH_API || '').trim(); return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) ? u : ''; }
+function errSesi() { keluar(); var e = new Error('Sesi berakhir, silakan masuk lagi.'); e.sesi = true; return e; }
+function errSinyal() { var e = new Error('Tidak ada sinyal.'); e.offline = true; return e; }
+function api(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (diAppsScript()) {
+    return new Promise(function (res, rej) {
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(function (e) {
+        var m = String((e && e.message) || e).replace(/^Error:\s*/, '');
+        if (m.indexOf('SESI') >= 0) return rej(errSesi());
+        rej(/network|jaringan|koneksi/i.test(m) ? errSinyal() : new Error(m));
+      });
+      r[fn].apply(r, args);
+    });
+  }
+  var url = apiUrl();
+  if (!url) return Promise.reject(new Error('Link server belum diatur. Isi link Web App Apps Script (berakhiran /exec) di file config.js. Lihat panduan.'));
+  var ctl = window.AbortController ? new AbortController() : null;
+  var batas = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) {
+      return r.text().then(function (txt) {
+        try { return JSON.parse(txt); } catch (e) { throw new Error('Server tidak membalas dengan benar. Pastikan deploy Apps Script "Who has access: Anyone" dan link di config.js benar.'); }
+      }, function () { throw errSinyal(); });
+    }, function () { throw errSinyal(); })
+    .then(function (o) {
+      clearTimeout(batas);
+      if (o && o.ok) return o.data;
+      var m = String((o && o.error) || 'Server tidak merespons.').replace(/^Error:\s*/, '');
+      if (m.indexOf('SESI') >= 0) throw errSesi();
+      throw new Error(m);
+    }, function (e) { clearTimeout(batas); throw e; });
+}
+
+/* ---------- antrean: data yang dibuat tanpa sinyal ---------- */
+var KUNCI_ANTRE = 'ewh_antre', mengirim = false;
+function bacaAntre() { try { return JSON.parse(localStorage.getItem(KUNCI_ANTRE) || '[]'); } catch (e) { return []; } }
+function antreSaya() { var n = S.user && S.user.nrp; return bacaAntre().filter(function (x) { return x.nrp === n; }); }
+function hapusAntre(cid) { localStorage.setItem(KUNCI_ANTRE, JSON.stringify(bacaAntre().filter(function (x) { return x.d.cid !== cid; }))); }
+function tambahAntre(item) {
+  var a = bacaAntre(); a.push(item);
+  try { localStorage.setItem(KUNCI_ANTRE, JSON.stringify(a)); }
+  catch (e) { throw new Error('Memori HP penuh, data tidak bisa disimpan. Kosongkan sedikit memori lalu coba lagi.'); }
+}
+function idBaru() { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 8; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+function jam(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function tglJam(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + jam(t); }
+function simpanGagal() { try { localStorage.setItem('ewh_gagal', JSON.stringify(S.gagal.slice(-10))); } catch (e) {} }
+// Kirim ke server. Kalau tidak ada sinyal, simpan di HP (dengan jam aslinya) dan kirim otomatis nanti.
+function kirimAtauAntre(fn, d, label, lokal) {
+  d.cid = d.cid || idBaru(); d.waktu = d.waktu || Date.now();
+  var item = { fn: fn, d: d, label: label, lokal: lokal, nrp: S.user.nrp, dibuat: d.waktu };
+  return Promise.resolve().then(function () {
+    if (antreSaya().length) { tambahAntre(item); kirimAntre(); return null; }  // jaga urutan
+    return api(fn, S.token, d).catch(function (e) { if (!e.offline) throw e; tambahAntre(item); S.offline = true; return null; });
+  });
+}
+function kirimAntre() {
+  if (mengirim || !S.token || !S.user) return Promise.resolve();
+  var it = antreSaya()[0];
+  if (!it) return Promise.resolve();
+  mengirim = true;
+  return api(it.fn, S.token, it.d).then(function (d) {
+    mengirim = false; hapusAntre(it.d.cid); S.offline = false;
+    if (d && S.view === 'operator') S.data = timpaAntre(d);
+    toast('Terkirim: ' + it.label); render();
+    return kirimAntre();
+  }, function (e) {
+    mengirim = false;
+    if (e.offline || e.sesi) { if (e.offline) S.offline = true; return; }
+    hapusAntre(it.d.cid);
+    S.gagal.push({ label: it.label, pesan: e.message, waktu: jam(it.dibuat) }); simpanGagal(); bunyi(2);
+    if (S.view === 'operator') muatOp(true); else render();
+    return kirimAntre();
+  });
+}
+// Tampilkan data yang masih di antrean seolah sudah tersimpan (ditandai "menunggu sinyal").
+function timpaAntre(d) {
+  if (!d) return d;
+  d = JSON.parse(JSON.stringify(d));
+  antreSaya().forEach(function (it) {
+    if (it.fn === 'catatRest' && !d.tiket) d.restOp = it.lokal;
+    if (it.fn === 'ajukanTiket' && !d.tiket) d.tiket = it.lokal;
+  });
+  return d;
+}
+function vSinyal() {
+  var h = '', q = antreSaya();
+  if (S.offline) h += '<div class="card" style="border-color:#F0B44C;background:#FFF8EC"><p class="lbl" style="color:#7A4100">Tidak ada sinyal</p>' +
+    '<p class="muted">Menampilkan data terakhir' + (S.cacheT ? ' pukul ' + jam(S.cacheT) : '') + '. Bukti istirahat dan pengajuan extend tetap bisa disimpan; terkirim otomatis begitu ada sinyal.</p></div>';
+  if (q.length) h += '<div class="card" style="border-color:#F0B44C"><p class="lbl" style="color:#7A4100">' + q.length + ' data menunggu sinyal</p>' +
+    q.map(function (x) { return '<p class="muted">• ' + esc(x.label) + ' (dibuat ' + jam(x.dibuat) + ')</p>'; }).join('') +
+    '<button class="btn sek kcl" data-act="kirimAntre">Coba kirim sekarang</button></div>';
+  S.gagal.forEach(function (g, i) {
+    h += '<div class="card" style="border-color:#F3B7B1;background:#FFF6F5"><p class="lbl" style="color:#A1231B">Tidak diterima server</p>' +
+      '<p style="margin:0;font-weight:600">' + esc(g.label) + ' (dibuat ' + esc(g.waktu) + ')</p><p class="muted">' + esc(g.pesan) + '</p>' +
+      '<button class="btn sek kcl" data-act="tutupGagal" data-i="' + i + '">Tutup</button></div>';
+  });
+  return h;
+}function sedang(el, on) { if (el) el.classList.toggle('spin', on); }
+function simpanSesi(tok, user) { S.token = tok; S.user = user; localStorage.setItem('ewh_token', tok); localStorage.setItem('ewh_user', JSON.stringify(user)); }
+function keluar(msg) {
+  S.token = ''; S.user = null; S.data = null; S.unit = ''; S.rit2 = false; S.gel = '1'; S.alarmOpen = false; S.notifs = []; S.pw = {}; S.mpsPreview = null; S.edit = null; S.rest = { area: '', foto: '' }; S.fc = { area: '', foto: '' }; S.offline = false; S.cacheT = 0; S.gagal = []; localStorage.removeItem('ewh_gagal');
+  ['ewh_token', 'ewh_user', 'ewh_unit'].forEach(function (k) { localStorage.removeItem(k); }); clearInterval(S.timer); S.view = 'login'; render(); if (msg) toast(msg); }
+function sedangMengetik() { var a = document.activeElement; return a && /INPUT|SELECT|TEXTAREA/.test(a.tagName) && app.contains(a); }
+
+var AC;
+function audioInit() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function bunyi(n) {
+  try {
+    audioInit(); var t = AC.currentTime;
+    for (var i = 0; i < (n || 3); i++) {
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(AC.destination);
+      g.gain.setValueAtTime(0.3, t + i * 0.45); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.45 + 0.35);
+      o.start(t + i * 0.45); o.stop(t + i * 0.45 + 0.35);
+    }
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
+}
+function chipStatus(s) { return s === 'Disetujui' ? 'ok' : s === 'Ditolak' ? 'bad' : 'wrn'; }
+function ctmsLine(c) {
+  if (!c || !c.ada) return '<p class="muted" style="color:#A1231B">Data istirahat CTMS belum pernah di-upload.</p>';
+  return '<p class="muted"' + (c.lama ? ' style="color:#7A4100;font-weight:600"' : '') + '>Data istirahat CTMS per ' + esc(c.waktu) + ' (' + c.menitLalu + ' menit lalu)' + (c.lama ? ' · belum diperbarui, konfirmasi ke CTMS' : '') + '</p>';
+}
+
+/* ---------- render utama ---------- */
+function render() {
+  var hb = document.getElementById('hdrBtn');
+  hb.innerHTML = S.user && S.view !== 'login' ? '<button class="btn teks" data-act="keluar">Keluar</button>' : '';
+  document.getElementById('sub').textContent = S.user && S.view !== 'login' ? S.user.nama + ' · ' + S.user.peran.toUpperCase() : 'Uji coba · Section Production Hauling';
+  app.className = S.view === 'admin' || S.view === 'ctms' ? 'lebar' : '';
+  var v = { login: vLogin, gantipin: vGantiPin, operator: vOperator, pengawas: vPengawas, ctms: vCtms, admin: vAdmin, mps: vMps }[S.view];
+  app.innerHTML = v ? v() : '<div class="card"><p class="muted">Memuat…</p></div>';
+}
+
+function mulai() {
+  if (!S.token || !S.user) { S.view = 'login'; render(); return; }
+  clearInterval(S.timer);
+  kirimAntre();
+  var p = S.user.peran;
+  if (p === 'operator') { S.view = 'operator'; muatOp(); S.timer = setInterval(function () { muatOp(true); }, 60000); }
+  else if (p === 'pengawas') { S.view = 'pengawas'; muatPw(); S.timer = setInterval(function () { muatPw(true); }, 20000); }
+  else if (p === 'ctms') { S.view = 'ctms'; muatCtms(); S.timer = setInterval(function () { muatCtms(true); }, 60000); }
+  else if (p === 'mps') { S.view = 'mps'; muatMps(); }
+  else { S.view = 'admin'; muatAdmin(); }
+  render();
+}
+
+/* ---------- login ---------- */
+function vLogin() {
+  return '<div class="card"><h2>Masuk</h2>' +
+    '<label class="f"><span class="lbl">NRP</span><input class="in" id="nrp" autocomplete="username" inputmode="text"></label>' +
+    '<label class="f"><span class="lbl">PIN</span><input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password"></label>' +
+    '<button class="btn" data-act="login">Masuk</button>' +
+    (S.pasang ? '<button class="btn sek" data-act="pasang">Pasang aplikasi di HP</button>' : '') +
+    '<p class="muted">Operator: PIN awal adalah 4 digit terakhir NRP. Setelah masuk pertama kali, kamu diminta membuat PIN baru.</p></div>';
+}
+function vGantiPin() {
+  return '<div class="card"><h2>Buat PIN baru</h2><p class="muted">PIN 4–6 angka, jangan sama dengan 4 digit terakhir NRP. Jangan beritahukan PIN ke orang lain.</p>' +
+    '<label class="f"><span class="lbl">PIN baru</span><input class="in" id="p1" type="password" inputmode="numeric"></label>' +
+    '<label class="f"><span class="lbl">Ulangi PIN baru</span><input class="in" id="p2" type="password" inputmode="numeric"></label>' +
+    '<button class="btn" data-act="gantipin">Simpan PIN</button></div>';
+}
+
+/* ---------- operator ---------- */
+function muatOp(diam) {
+  return api('statusOperator', S.token, S.unit).then(function (d) {
+    S.offline = false; S.cacheT = Date.now();
+    try { localStorage.setItem('ewh_cache_' + d.nrp, JSON.stringify({ t: S.cacheT, d: d })); } catch (e) {}
+    S.data = timpaAntre(d);
+    if (d.unitNo && !S.unit) S.unit = d.unitNo;
+    var cukup = d.istirahat && d.istirahat.total !== null && d.istirahat.total >= d.aturan.restMin;
+    var kunci = 'ewh_alarm_' + d.nrp + '_' + d.shift.tanggal + d.shift.shift + '_' + d.unitNo;
+    if (cukup && !d.tiket && !localStorage.getItem(kunci)) { localStorage.setItem(kunci, '1'); S.alarmOpen = true; bunyi(4); }
+    if (!(diam && sedangMengetik())) render();
+  }).catch(function (e) {
+    if (!e.offline) { if (!diam) toast(e.message, true); return; }
+    S.offline = true;
+    if (!S.data) {
+      var c = null; try { c = JSON.parse(localStorage.getItem('ewh_cache_' + (S.user && S.user.nrp)) || 'null'); } catch (x) {}
+      if (c) { S.data = c.d; S.cacheT = c.t; }
+    }
+    S.data = timpaAntre(S.data);
+    if (!diam) toast('Tidak ada sinyal. Menampilkan data terakhir.', true);
+    if (!(diam && sedangMengetik())) render();
+  });
+}
+function vOperator() {
+  var d = S.data;
+  if (!d) return vSinyal() + '<div class="card"><p class="muted">' + (S.offline ? 'Belum ada data tersimpan di HP ini. Buka aplikasi sekali saat ada sinyal.' : 'Memuat data…') + '</p></div>';
+  var a = d.aturan, r = d.istirahat, h = vSinyal();
+  var cukup = r && r.total !== null && r.total >= a.restMin;
+  if (S.alarmOpen && cukup && !d.tiket) {
+    h += '<div class="alarm" role="alert"><strong style="font-size:17px">Alarm: istirahat sudah ' + a.restMin + ' menit</strong>' +
+      '<span>Total istirahat unit ' + esc(d.unitNo) + ': ' + r.total + ' menit. Silakan ke CSA 46 untuk cek kesehatan, lalu ajukan ' + esc(d.jenis) + '.</span>' +
+      '<button class="btn" style="background:#2A1A00" data-act="tutupAlarm">Oke, menuju CSA 46</button></div>';
+  }
+  var ok = d.status === 'OK';
+  h += '<div class="card"><p class="lbl">Status screening MPS</p><span class="chip ' + (ok ? 'ok' : 'wrn') + '">' + (ok ? 'Eligible ' : 'Status NOK · ') + esc(d.jenis) + '</span>' +
+    (ok ? '<p class="muted">Status akhir eligible extend: OK.</p>' : '<p class="muted">Alasan: ' + esc(d.alasan || '-') + '. Diarahkan ke ' + esc(d.jenis) + '.</p>') +
+    '<p class="muted">Data MPS periode ' + esc(d.periode || '-') + ' · Shift ' + esc(d.shift.shift) + ' ' + esc(d.shift.tanggal) + '</p>' + vSyarat(d) + '</div>';
+  h += '<div class="card"><p class="lbl">Istirahat (data CTMS)</p>' +
+    '<div class="row"><input class="in" id="unit" placeholder="Nomor unit DT, cth. 0149" inputmode="numeric" value="' + esc(S.unit) + '" ' + (d.tiket ? 'disabled' : '') + '>' +
+    '<button class="btn sek kcl" data-act="cekUnit">Cek</button></div>';
+  if (!d.unitNo) h += '<p class="muted">Isi nomor unit yang kamu bawa, lalu tekan Cek.</p>';
+  else if (!r || r.total === null) h += '<p class="big">Belum ada data</p><p class="muted">Unit ' + esc(d.unitNo) + ' tidak ada di data CTMS terakhir. Pastikan nomor unit benar atau konfirmasi ke CTMS.</p>';
+  else {
+    h += '<p class="big">' + r.total + ' menit</p><span class="chip ' + (cukup ? 'ok' : 'wrn') + '">' + esc(r.status) + '</span>' +
+      '<p class="muted" style="color:' + (cukup ? '#1B6B3E' : '#A1231B') + '">' + (cukup ? 'Sudah memenuhi minimal ' + a.restMin + ' menit.' : 'Wajib istirahat, kurang ' + (a.restMin - r.total) + ' menit lagi.') + '</p>';
+    r.segmen.forEach(function (s) { h += '<p class="muted">' + esc(s.mulai) + '–' + esc(s.selesai) + ' · ' + esc(s.lokasi) + ' · ' + s.menit + ' m</p>'; });
+  }
+  h += ctmsLine(d.ctms) + '</div>';
+  if (!d.tiket) h += vRestOp(d);
+  if (d.tiket) {
+    var t = d.tiket;
+    var msg = t.Status === 'Antre' ? 'Tiket tersimpan di HP dan terkirim otomatis begitu ada sinyal. Setelah terkirim, datang ke CSA 46 untuk cek kesehatan.' : t.Status === 'Menunggu' ? 'Datang ke CSA 46 untuk cek kesehatan (oximeter, visual, stretching, form kesanggupan).' :
+      t.Status === 'Disetujui' ? 'Silakan jalan sesuai arahan jam dari CTMS. Jam parkir maksimal ' + esc(t.JamParkir) + '.' : 'Alasan: ' + esc(t.Alasan || '-') + '.';
+    h += '<div class="card"><div class="row"><p class="lbl">Tiket kamu shift ini</p><span class="chip ' + chipStatus(t.Status) + '">' + (t.Status === 'Menunggu' ? 'Menunggu cek CSA' : t.Status === 'Antre' ? 'Menunggu sinyal' : esc(t.Status)) + '</span></div>' +
+      '<p style="margin:0;font-weight:600">' + esc(t.Jenis) + ' · Gel ' + esc(t.Gelombang) + ' · unit ' + esc(t.UnitNo) + '</p>' +
+      '<p class="muted">Diajukan ' + esc(t.WaktuAjukan.slice(-5)) + ' · jam parkir ' + esc(t.JamParkir) + '</p><p class="muted">' + msg + '</p></div>';
+  } else {
+    var b = d.beruntun || { hari: 0, maks: a.maxBeruntun, terkunci: false };
+    if (!S.fc.area && d.areaFc && d.areaFc.length === 1) S.fc.area = d.areaFc[0];
+    var fcOk = !!(S.fc.area && S.fc.foto);
+    var boleh = (cukup || S.offline) && S.rit2 && !b.terkunci && !!d.restOp && fcOk;
+    if (b.terkunci) {
+      h += '<div class="card" style="border-color:#F3B7B1;background:#FFF6F5"><p class="lbl" style="color:#A1231B">Extend terkunci hari ini</p>' +
+        '<p style="margin:0;font-weight:600">Kamu sudah extend ' + b.hari + ' hari berturut-turut di shift ' + esc(d.shift.shift.toLowerCase()) + ' (maksimal ' + b.maks + ' hari).</p>' +
+        '<p class="muted">Hari ini tidak bisa mengajukan extend. Kunci terbuka otomatis besok (' + esc(b.bukaLagi) + '), karena hitungan berturut-turut terputus.</p></div>';
+    }
+    var reqs = [
+      ['Extend berturut-turut maksimal ' + b.maks + ' hari (sudah ' + b.hari + ' hari)', b.terkunci ? 'Terkunci' : 'OK'],
+      [ok ? 'Lolos screening MPS (status akhir OK)' : 'Status MPS NOK: hanya ' + d.jenis, ok ? 'OK' : 'Loading'],
+      ['Istirahat minimal ' + a.restMin + ' menit (data CTMS)', cukup ? 'OK' : 'Belum'],
+      ['Sudah menyelesaikan ritase ke-2', S.rit2 ? 'OK' : 'Belum'],
+      ['Bukti mulai istirahat (area + foto)', d.restOp ? 'OK' : 'Belum'],
+      ['Fatigue Check (area + foto)', fcOk ? 'OK' : 'Belum'],
+      ['Maksimal ' + d.jenis + ' dalam 1 shift', 'Aturan'],
+      ['Jam kerja maksimal ' + a.maxJam + ' jam, parkir ' + (S.gel === '1' ? a.gel1 : a.gel2), 'Aturan'],
+      ['Lolos cek kesehatan di CSA 46 (diisi pengawas)', 'Di CSA']
+    ];
+    h += '<div class="card"><p class="lbl">Form pengajuan extend</p>' +
+      '<p style="margin:0;font-weight:700;border:2px solid #0E5B5B;border-radius:10px;padding:10px 12px;background:#EEF6F5">' + esc(d.jenis) + (ok ? ' (trip panjang)' : ' (trip pendek)') + '</p>' +
+      '<label class="f"><span class="lbl">Gelombang</span><select class="in" id="gel"><option value="1"' + (S.gel === '1' ? ' selected' : '') + '>Gel 1 · parkir ' + esc(a.gel1) + '</option><option value="2"' + (S.gel === '2' ? ' selected' : '') + '>Gel 2 · parkir ' + esc(a.gel2) + '</option></select></label>' +
+      '<label class="ck"><input type="checkbox" id="rit2"' + (S.rit2 ? ' checked' : '') + '> Saya sudah menyelesaikan ritase ke-2</label>' +
+      '<div style="border-top:1px solid #E4EAE8;padding-top:8px;display:flex;flex-direction:column;gap:8px"><p class="muted" style="font-weight:600">Fatigue Check</p>' +
+      '<label class="f"><span class="lbl">Area pelaksanaan Fatigue Check</span><select class="in" id="fcArea"><option value="">Pilih area…</option>' +
+        (d.areaFc || []).map(function (x) { return '<option' + (S.fc.area === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="foto" style="margin-left:0">' + (S.fc.foto ? '<img src="' + S.fc.foto + '" alt="Foto Fatigue Check">' : '<span class="fkosong">Belum ada foto</span>') +
+      '<label class="btn sek kcl fbtn">' + (S.fc.foto ? 'Ganti foto' : 'Ambil foto Fatigue Check') + '<input type="file" accept="image/*" id="fcFoto" hidden></label></div></div>' +
+      '<div style="border-top:1px solid #E4EAE8;padding-top:8px;display:flex;flex-direction:column;gap:4px"><p class="muted" style="font-weight:600">Persyaratan (Standar Parameter EWH)</p>';
+    reqs.forEach(function (q) { h += '<div class="req"><span>' + esc(q[0]) + '</span><strong style="color:' + (q[1] === 'OK' ? '#1B6B3E' : (q[1] === 'Belum' || q[1] === 'Terkunci') ? '#A1231B' : '#4A5956') + '">' + q[1] + '</strong></div>'; });
+    h += '</div><button class="btn" data-act="ajukan"' + (boleh ? '' : ' disabled') + '>Ajukan Extend ' + esc(d.jenis) + '</button>' +
+      (b.terkunci ? '<p class="muted" style="text-align:center;color:#A1231B">Extend terkunci hari ini (' + b.hari + ' hari berturut-turut).</p>' :
+       !d.restOp ? '<p class="muted" style="text-align:center;color:#7A4100">Simpan dulu bukti mulai istirahat (area + foto).</p>' : !fcOk ? '<p class="muted" style="text-align:center;color:#7A4100">Pilih area dan ambil foto Fatigue Check.</p>' : (!cukup && !S.offline) ? '<p class="muted" style="text-align:center;color:#7A4100">Pengajuan dibuka setelah istirahat minimal ' + a.restMin + ' menit.</p>' : !S.rit2 ? '<p class="muted" style="text-align:center;color:#7A4100">Centang ritase ke-2 setelah selesai.</p>' : S.offline ? '<p class="muted" style="text-align:center;color:#7A4100">Tidak ada sinyal: pengajuan disimpan di HP, lalu dicek server (termasuk istirahat) saat terkirim.</p>' : '') + '</div>';
+  }
+  h += '<button class="btn sek" data-act="muatOp">Perbarui data</button>';
+  h += '<button class="btn sek" data-act="keGantiPin">Ganti PIN</button>';
+  return h;
+}
+
+// Bukti mulai istirahat: operator memilih area dan mengambil foto, lalu dicocokkan dengan data CTMS.
+function chipCocok(c) { return c === true ? '<span class="chip ok">Cocok dengan data CTMS</span>' : c === false ? '<span class="chip bad">Tidak cocok dengan data CTMS</span>' : c === 'blank' ? '<span class="chip wrn">Area tanpa sinyal · diverifikasi pengawas</span>' : c === 'antre' ? '<span class="chip wrn">Menunggu sinyal · belum terkirim</span>' : '<span class="chip abu">Belum ada data CTMS</span>'; }
+function vRestOp(d) {
+  var h = '<div class="card"><p class="lbl">Bukti mulai istirahat</p>';
+  if (d.restOp) {
+    h += '<p style="margin:0;font-weight:600">Tersimpan: ' + esc(d.restOp.area) + ' · mulai ' + esc(d.restOp.waktu) + ' · unit ' + esc(d.restOp.unitNo) + '</p>' + chipCocok(d.restOp.cocok) +
+      '<p class="muted">Pindah lokasi istirahat? Simpan bukti baru di bawah.</p>';
+  } else {
+    h += '<p class="muted">Saat mulai istirahat, pilih area lalu ambil foto. Data ini dicocokkan dengan lokasi berhenti unit di data CTMS. Wajib sebelum mengajukan extend.</p>';
+  }
+  var opsi = (d.areaRest || []).map(function (x) { return '<option' + (S.rest.area === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
+  h += '<label class="f"><span class="lbl">Area istirahat</span><select class="in" id="restArea"><option value="">Pilih area…</option>' + opsi + '</select></label>';
+  if (!(d.areaRest || []).length) h += '<p class="muted" style="color:#A1231B">Daftar area belum ada. Minta CTMS upload data Volvo Connect atau admin mengisi daftar area.</p>';
+  h += '<div class="foto" style="margin-left:0">' + (S.rest.foto ? '<img src="' + S.rest.foto + '" alt="Foto mulai istirahat">' : '<span class="fkosong">Belum ada foto</span>') +
+    '<label class="btn sek kcl fbtn">' + (S.rest.foto ? 'Ganti foto' : 'Ambil foto istirahat') + '<input type="file" accept="image/*" id="restFoto" hidden></label></div>' +
+    '<button class="btn sek" data-act="simpanRest"' + (S.rest.area && S.rest.foto && (d.unitNo || S.unit) ? '' : ' disabled') + '>Simpan bukti istirahat</button>' +
+    (!(d.unitNo || S.unit) ? '<p class="muted">Isi nomor unit di atas dulu.</p>' : '') + '</div>';
+  return h;
+}
+
+// Rincian data per syarat MPS, supaya operator tahu persis syarat mana yang belum terpenuhi.
+function vSyarat(d) {
+  var x = d.detail;
+  if (!x) return '<p class="muted">Rincian syarat belum tersedia. Admin perlu upload ulang Excel MPS dengan versi aplikasi terbaru.</p>';
+  // Kolom bulan di Excel kosong kalau masa kerja Hauling sudah lebih dari 24 bulan.
+  var st = x.st || {}, bulan = x.bulan === '' ? (x.join ? 999 : null) : Number(x.bulan);
+  function baris(judul, data, syarat, status, catatan) {
+    var s = String(status || '').toUpperCase(), ok = s === 'OK', nok = s === 'NOK';
+    return '<div style="border:1px solid ' + (nok ? '#F3B7B1' : '#E4EAE8') + ';background:' + (nok ? '#FFF6F5' : '#fff') + ';border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px">' +
+      '<div class="row"><strong style="font-size:14px">' + esc(judul) + '</strong><span class="chip ' + (ok ? 'ok' : nok ? 'bad' : 'abu') + '">' + (ok ? 'OK' : nok ? 'NOK' : esc(s || '-')) + '</span></div>' +
+      '<p style="margin:0;font-size:14px">' + data + '</p><p class="muted">Syarat: ' + esc(syarat) + '</p>' +
+      (nok && catatan ? '<p class="muted" style="color:#A1231B;font-weight:600">' + catatan + '</p>' : '') + '</div>';
+  }
+  var h = '<p class="lbl" style="margin-top:6px">Rincian syarat (data MPS)</p>';
+  h += baris('Spesifik', esc(d.spesifik || '-'), 'RTP', d.spesifik === 'RTP' ? 'OK' : 'NOK', 'Hanya operator spesifik RTP yang eligible.');
+  h += baris('Masa kerja Hauling', esc(x.masa || '-') + (x.join ? ' <span class="muted">(join ' + esc(x.join) + ')</span>' : ''), 'minimal 1 tahun', st.masa,
+    x.bisa ? 'Syarat ini terpenuhi mulai ' + esc(x.bisa) + '.' : '');
+  var berlakuUsia = bulan === null || bulan <= 24;
+  h += baris('Usia', (x.usia === '' ? '-' : esc(x.usia) + ' tahun'), 'minimal 25 tahun, untuk masa kerja Hauling sampai 24 bulan' + (berlakuUsia ? '' : ' (tidak berlaku untukmu)'), st.usia,
+    'Syarat usia berlaku sampai masa kerja Hauling lewat 24 bulan.');
+  var berlakuPdty = bulan === null || (bulan >= 12 && bulan <= 24);
+  h += baris('Produktivitas', (x.pdty === '' ? '-' : esc(x.pdty) + '%'), 'di atas 88%, untuk masa kerja Hauling 12–24 bulan' + (berlakuPdty ? '' : ' (tidak berlaku untukmu)'), st.pdty,
+    'Tingkatkan produktivitas sampai di atas 88%.');
+  h += baris('SPDK overspeed', x.spdk ? 'Masa berlaku SPDK sampai ' + esc(x.spdk) : 'Tidak ada SPDK overspeed', 'tidak ada SPDK overspeed aktif', st.spdk,
+    x.spdk ? 'Syarat ini terpenuhi setelah masa SPDK berakhir (' + esc(x.spdk) + ').' : '');
+  return h + '<p class="muted">Data tidak sesuai? Hubungi admin/MPS. Data diperbarui seminggu sekali.</p>';
+}
+
+/* ---------- pengawas ---------- */
+function muatPw(diam) {
+  return api('dataPengawas', S.token).then(function (d) {
+    var simpan = localStorage.getItem('ewh_seen'), seen = simpan ? JSON.parse(simpan) : null, baru = [];
+    var ids = d.pending.map(function (t) { return t.ID; });
+    if (seen) d.pending.forEach(function (t) { if (seen.indexOf(t.ID) < 0) baru.push(t); });
+    localStorage.setItem('ewh_seen', JSON.stringify(ids.concat((seen || []).filter(function (x) { return ids.indexOf(x) < 0; })).slice(-300)));
+    baru.forEach(function (t) { S.notifs.push({ id: t.ID, txt: t.Nama + ' (unit ' + t.UnitNo + ') mengajukan ' + t.Jenis + ' · Gel ' + t.Gelombang + ' pukul ' + t.WaktuAjukan.slice(-5) + '.' }); });
+    if (baru.length) bunyi(2);
+    S.data = d;
+    if (!(diam && sedangMengetik())) render();
+  }).catch(function (e) { if (!diam) toast(e.message, true); });
+}
+function pwState(id) { return S.pw[id] || (S.pw[id] = { spo2: '', visual: false, stretch: false, form: false, alasan: '', foto: {} }); }
+var FOTO_KUNCI = ['spo2', 'visual', 'stretch', 'form'];
+var FOTO_NAMA = { spo2: 'oximeter', visual: 'screening visual', stretch: 'stretching', form: 'form kesanggupan' };
+// Kolom foto: tombol ambil foto (HP menawarkan kamera atau galeri), lalu pratinjau kecil.
+function fotoField(id, k, s) {
+  var ada = s.foto[k];
+  return '<div class="foto">' + (ada ? '<img src="' + ada + '" alt="Foto bukti ' + FOTO_NAMA[k] + '">' : '<span class="fkosong">Belum ada foto</span>') +
+    '<label class="btn sek kcl fbtn">' + (ada ? 'Ganti foto' : 'Ambil foto ' + FOTO_NAMA[k]) +
+    '<input type="file" accept="image/*" data-foto="' + esc(id) + '" data-k="' + k + '" hidden></label></div>';
+}
+// Perkecil foto di HP sebelum dikirim (maks. 1280 px, JPEG) supaya cepat terkirim walau sinyal lemah.
+function kompres(file) {
+  return new Promise(function (res, rej) {
+    if (!file || !/^image\//.test(file.type)) return rej(new Error('Pilih file foto.'));
+    var fr = new FileReader();
+    fr.onerror = function () { rej(new Error('Foto tidak bisa dibaca.')); };
+    fr.onload = function () {
+      var img = new Image();
+      img.onerror = function () { rej(new Error('Format foto tidak didukung. Coba ambil ulang dengan kamera.')); };
+      img.onload = function () {
+        var m = 1280, w = img.width, h = img.height, r = Math.min(1, m / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.round(w * r); c.height = Math.round(h * r);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function tampilFoto(src, judul) {
+  var o = document.createElement('div'); o.className = 'lihat';
+  o.innerHTML = '<div><p style="margin:0 0 8px;font-weight:700;color:#fff">' + esc(judul) + '</p><img src="' + src + '" alt="' + esc(judul) + '"><button class="btn" style="margin-top:10px;width:100%">Tutup</button></div>';
+  o.addEventListener('click', function (e) { if (e.target === o || e.target.tagName === 'BUTTON') o.remove(); });
+  document.body.appendChild(o);
+}
+function tombolFoto(t) {
+  var k = [['FotoRest', 'Rest'], ['FotoFC', 'Fatigue'], ['FotoSpO2', 'SpO2'], ['FotoVisual', 'Visual'], ['FotoStretching', 'Stretching'], ['FotoForm', 'Form']].filter(function (x) { return t[x[0]]; });
+  if (!k.length) return '-';
+  return k.map(function (x) { return '<button class="btn sek kcl" data-act="lihatFoto" data-f="' + esc(t[x[0]]) + '" data-j="' + esc(t.Nama + ' · ' + x[1]) + '">' + x[1] + '</button>'; }).join(' ');
+}
+function vPengawas() {
+  var d = S.data;
+  if (!d) return '<div class="card"><p class="muted">Memuat data…</p></div>';
+  var h = '<div class="row"><h2>Antrian di CSA 46</h2><span class="muted">' + d.pending.length + ' menunggu</span></div>' + ctmsLine(d.ctms);
+  S.notifs.forEach(function (n, i) {
+    h += '<div class="notif" role="status"><div><p class="lbl" style="color:#F0B44C">Notifikasi · tiket extend baru</p><p style="margin:0;font-size:14px">' + esc(n.txt) + '</p></div><button class="btn teks" data-act="tutupNotif" data-i="' + i + '">Tutup</button></div>';
+  });
+  if (!d.pending.length) h += '<div class="card"><p class="muted">Belum ada tiket yang menunggu.</p></div>';
+  d.pending.forEach(function (t) {
+    var s = pwState(t.ID);
+    var n = Number(s.spo2), adaSpo2 = String(s.spo2).trim() !== '', spo2Ok = adaSpo2 && n > d.aturan.spo2Min;
+    var bt = t.beruntun || { hari: 0, maks: d.aturan.maxBeruntun, terkunci: false };
+    var kurangFoto = FOTO_KUNCI.filter(function (k) { return !s.foto[k]; });
+    var siap = spo2Ok && s.visual && s.stretch && s.form && !kurangFoto.length && !bt.terkunci;
+    var ri = t.istirahatSekarang;
+    h += '<div class="card" style="gap:10px"><div class="row" style="align-items:flex-start"><div><p style="margin:0;font-size:16px;font-weight:700">' + esc(t.Nama) + '</p>' +
+      '<p class="muted">NRP ' + esc(t.NRP) + ' · unit ' + esc(t.UnitNo) + ' · diajukan ' + esc(t.WaktuAjukan.slice(-5)) + (t.TanggalShift !== d.shift.tanggal || t.Shift !== d.shift.shift ? ' (shift lain: ' + esc(t.TanggalShift + ' ' + t.Shift) + ')' : '') + '</p></div>' +
+      '<span class="chip abu">' + esc(t.Jenis) + ' · Gel ' + esc(t.Gelombang) + '</span></div>' +
+      '<p class="muted" style="color:' + (ri !== null && ri >= d.aturan.restMin ? '#1B6B3E' : '#A1231B') + '">Istirahat (CTMS): ' + (ri === null ? 'tidak ada data' : ri + ' menit') + ' · saat mengajukan ' + esc(t.IstirahatMenit) + ' menit</p>' +
+      '<p class="muted" style="' + (bt.terkunci ? 'color:#A1231B;font-weight:700' : '') + '">' + (bt.terkunci ? 'Sudah extend ' + bt.hari + ' hari berturut-turut (maksimal ' + bt.maks + '). Tiket harus ditolak.' : 'Extend hari ke-' + (bt.hari + 1) + ' berturut-turut (maksimal ' + bt.maks + ')') + '</p>' +
+      '<div style="background:#F3F7F6;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px"><p class="lbl">Bukti dari operator</p>' +
+      (t.AreaRest ? '<p style="margin:0;font-size:14px">' + esc(t.AreaRest) + ' · mulai ' + esc(String(t.WaktuMulaiRest).slice(-5)) + ' ' + chipCocok(t.areaCocok) + '</p>' +
+        '<p class="muted">Lokasi di data CTMS: ' + esc((t.lokasiCtms || []).join(', ') || '-') + '</p>' +
+        (t.FotoRest ? '<button class="btn sek kcl" data-act="lihatFoto" data-f="' + esc(t.FotoRest) + '" data-j="' + esc(t.Nama + ' · Foto mulai istirahat') + '">Lihat foto istirahat</button>' : '')
+        : '<p class="muted">Tidak ada bukti istirahat.</p>') +
+      (t.AreaFC ? '<p style="margin:0;font-size:14px">Fatigue Check: ' + esc(t.AreaFC) + '</p>' + (t.FotoFC ? '<button class="btn sek kcl" data-act="lihatFoto" data-f="' + esc(t.FotoFC) + '" data-j="' + esc(t.Nama + ' · Foto Fatigue Check') + '">Lihat foto Fatigue Check</button>' : '') : '<p class="muted">Tidak ada data Fatigue Check.</p>') + '</div>' +
+      '<label class="f"><span class="lbl">Hasil oximeter SpO2 (%)</span><input class="in" type="number" inputmode="numeric" data-pw="' + esc(t.ID) + '" data-k="spo2" value="' + esc(s.spo2) + '" placeholder="cth. 98"></label>' + fotoField(t.ID, 'spo2', s) +
+      (adaSpo2 && !spo2Ok ? '<p class="muted" style="color:#A1231B;font-weight:700">SpO2 harus di atas ' + d.aturan.spo2Min + '%</p>' : '') +
+      '<label class="ck"><input type="checkbox" data-pw="' + esc(t.ID) + '" data-k="visual"' + (s.visual ? ' checked' : '') + '> Screening visual wajah OK</label>' + fotoField(t.ID, 'visual', s) +
+      '<label class="ck"><input type="checkbox" data-pw="' + esc(t.ID) + '" data-k="stretch"' + (s.stretch ? ' checked' : '') + '> Sudah stretching</label>' + fotoField(t.ID, 'stretch', s) +
+      '<label class="ck"><input type="checkbox" data-pw="' + esc(t.ID) + '" data-k="form"' + (s.form ? ' checked' : '') + '> Form kesanggupan ditandatangani</label>' + fotoField(t.ID, 'form', s) +
+      (kurangFoto.length ? '<p class="muted" style="color:#7A4100">Foto bukti wajib sebelum Setujui: ' + kurangFoto.map(function (k) { return FOTO_NAMA[k]; }).join(', ') + '.</p>' : '') +
+      '<label class="f"><span class="lbl">Alasan jika ditolak (opsional)</span><input class="in" data-pw="' + esc(t.ID) + '" data-k="alasan" value="' + esc(s.alasan) + '"></label>' +
+      '<div class="row"><button class="btn mrh" style="flex:1" data-act="tolak" data-id="' + esc(t.ID) + '">Tolak</button>' +
+      '<button class="btn hjau" style="flex:2" data-act="setujui" data-id="' + esc(t.ID) + '"' + (siap ? '' : ' disabled') + '>Setujui</button></div></div>';
+  });
+  h += '<p class="lbl" style="margin-top:6px">Sudah diproses shift ini</p>';
+  if (!d.selesai.length) h += '<p class="muted">Belum ada.</p>';
+  d.selesai.forEach(function (t) {
+    h += '<div class="card" style="padding:10px 12px"><div class="row"><div><p style="margin:0;font-weight:600">' + esc(t.Nama) + '</p><p class="muted">' + esc(t.Jenis) + ' · SpO2 ' + esc(t.SpO2 || '-') + (t.Alasan ? ' · ' + esc(t.Alasan) : '') + '</p></div><span class="chip ' + chipStatus(t.Status) + '">' + esc(t.Status) + '</span></div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><span class="muted">Foto:</span> ' + tombolFoto(t) + '</div></div>';
+  });
+  h += '<button class="btn sek" data-act="muatPw">Perbarui</button><button class="btn sek" data-act="keGantiPin">Ganti PIN</button>';
+  return h;
+}
+
+/* ---------- CTMS ---------- */
+function muatCtms(diam) {
+  return api('dataCtms', S.token).then(function (d) { S.data = d; if (!(diam && sedangMengetik())) render(); })
+    .catch(function (e) { if (!diam) toast(e.message, true); });
+}
+function vCtms() {
+  var d = S.data;
+  if (!d) return '<div class="card"><p class="muted">Memuat data…</p></div>';
+  var h = '<div class="card"><p class="lbl">Upload data istirahat (Volvo Connect)</p>' +
+    '<p class="muted">Pilih file Excel CTMS yang berisi sheet <strong>Raw Data</strong> (kolom Unit No, Location, Start Rest, Last Update, Duration). Data lama akan diganti.</p>' +
+    '<input type="file" id="fctms" accept=".xlsx,.xls,.xlsm" class="in" style="padding-top:9px">' +
+    '<button class="btn" data-act="uploadCtms">Upload &amp; hitung ulang</button>' + ctmsLine(d.ctms) + '</div>';
+  var q = S.q.trim().toLowerCase();
+  var units = d.units.filter(function (u) { return !q || (u.unit + ' ' + u.unitNo + ' ' + u.nrp + ' ' + u.nama).toLowerCase().indexOf(q) >= 0; });
+  var acc = d.units.filter(function (u) { return u.status === 'ACC SCREENING'; }).length;
+  var tk = d.units.filter(function (u) { return u.inCsa; }).length;
+  h += '<div class="row"><h2>Rest Unit Running</h2><span class="muted">' + d.units.length + ' unit · ' + acc + ' ACC SCREENING · ' + tk + ' sudah mengajukan</span></div>' +
+    '<p class="muted">Tabel yang sama tersimpan di Google Sheet, sheet <strong>Istirahat_CTMS</strong>. Unit yang operatornya sudah mengajukan tiket tampil paling atas.</p>' +
+    '<input class="in" id="q" placeholder="Cari unit, NRP, atau nama operator" value="' + esc(S.q) + '">' +
+    '<div class="scroll"><table><thead><tr><th>No</th><th>Nomor unit</th><th>NRP</th><th>Nama</th><th>Start rest</th><th>End rest</th><th>Lokasi</th><th>Total durasi</th><th>In CSA</th><th>Status</th><th>Est. rilis</th><th>Remark</th></tr></thead><tbody>';
+  var kol3 = function (u, k) { return u.segmen.map(function (s) { return esc(s[k]); }).join('<br>'); };
+  units.slice(0, 400).forEach(function (u) {
+    var c = u.status === 'ACC SCREENING' ? 'ok' : u.status === 'CONTINUE REST' ? 'wrn' : 'bad';
+    h += '<tr style="vertical-align:top"><td>' + u.no + '</td><td><strong>' + esc(u.unit) + '</strong></td><td>' + esc(u.nrp) + '</td><td>' + esc(u.nama) + '</td>' +
+      '<td>' + kol3(u, 'mulai') + '</td><td>' + kol3(u, 'selesai') + '</td><td>' + kol3(u, 'lokasi') + '</td>' +
+      '<td>' + esc(u.durasi || '-') + '</td><td>' + esc(u.inCsa || '-') + '</td><td><span class="chip ' + c + '">' + esc(u.status) + '</span></td>' +
+      '<td>' + esc(u.est) + '</td><td>' + esc(u.remark || '') + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  if (!units.length) h += '<p class="muted">Tidak ada data.</p>';
+  h += '<p class="lbl">Riwayat upload CTMS</p>';
+  d.riwayat.forEach(function (r) { h += '<p class="muted">' + esc(r.Waktu) + ' · ' + esc(r.Oleh) + ' · ' + esc(r.NamaFile) + ' · ' + esc(r.Jumlah) + ' baris</p>'; });
+  h += '<button class="btn sek" data-act="keGantiPin">Ganti PIN</button>';
+  return h;
+}
+
+/* ---------- MPS ---------- */
+function muatMps() {
+  return api('dataMps', S.token).then(function (d) { S.data = d; render(); }).catch(function (e) { toast(e.message, true); });
+}
+function vMps() {
+  var d = S.data;
+  if (!d) return '<div class="card"><p class="muted">Memuat data…</p></div>';
+  var h = tabMps(d);
+  h += '<div class="card"><p class="lbl">Riwayat upload MPS</p>';
+  if (!d.riwayat.length) h += '<p class="muted">Belum ada.</p>';
+  d.riwayat.forEach(function (r) { h += '<p class="muted">' + esc(r.Waktu) + ' · ' + esc(r.Oleh) + ' · ' + esc(r.NamaFile) + ' · ' + esc(r.Catatan || '') + '</p>'; });
+  h += '</div><button class="btn sek" data-act="muatMps">Perbarui</button><button class="btn sek" data-act="keGantiPin">Ganti PIN</button>';
+  return h;
+}
+function tabMps(d) {
+  var h = '<div class="card"><p class="lbl">Data MPS saat ini</p><p style="margin:0">Periode <strong>' + esc(d.mps.periode || '-') + '</strong> · ' + d.mps.total + ' baris · ' + d.mps.rtp + ' operator RTP · ' + d.mps.ok + ' OK (3x Dumping) · ' + (d.mps.rtp - d.mps.ok) + ' NOK (3x Loading)</p></div>';
+  h += '<div class="card"><p class="lbl">Upload Excel MPS bulan baru</p><p class="muted">Pilih file DBASE SYARAT EXTEND TRIP. Aplikasi membaca sheet <strong>DBASE</strong>: NRP, Nama, Spesifik, Status Akhir Eligible Extend, dan kolom-kolom kriteria untuk alasan NOK. Hanya kolom itu yang disimpan.</p>' +
+    '<input type="file" id="fmps" accept=".xlsx,.xls,.xlsm" class="in" style="padding-top:9px">' +
+    '<label class="f"><span class="lbl">Periode</span><input class="in" id="periode" placeholder="cth. Desember 2026" value="' + esc(S.mpsPreview ? S.mpsPreview.periode : '') + '"></label>' +
+    '<button class="btn sek" data-act="cekMps">Periksa file</button>';
+  if (S.mpsPreview) {
+    var p = S.mpsPreview;
+    h += '<div style="background:#EEF6F5;border-radius:10px;padding:10px 12px"><p style="margin:0;font-weight:700">Hasil pemeriksaan: ' + esc(p.nama) + '</p>' +
+      '<p class="muted">' + p.rows.length + ' NRP terbaca · ' + p.rtp + ' RTP · ' + p.ok + ' OK · ' + (p.rtp - p.ok) + ' NOK' + (p.dobel ? ' · ' + p.dobel + ' NRP ganda (dilewati)' : '') + (p.kosong ? ' · ' + p.kosong + ' status kosong/#N/A (dianggap NOK)' : '') + '</p></div>' +
+      '<button class="btn" data-act="uploadMps">Simpan &amp; ganti data MPS</button>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- admin ---------- */
+function muatAdmin(dari, sampai) {
+  return api('dataAdmin', S.token, dari || '', sampai || '').then(function (d) { S.data = d; render(); }).catch(function (e) { toast(e.message, true); });
+}
+function vAdmin() {
+  var d = S.data;
+  var tabs = [['rekap', 'Rekap'], ['mps', 'Upload MPS'], ['pengguna', 'Pengguna'], ['aturan', 'Pengaturan'], ['riwayat', 'Riwayat']];
+  var h = '<div class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (S.atab === t[0] ? ' on' : '') + '" data-act="atab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (!d) return h + '<div class="card"><p class="muted">Memuat data…</p></div>';
+  if (S.atab === 'rekap') {
+    h += '<div class="card"><div class="grid"><label class="f"><span class="lbl">Dari tanggal shift</span><input class="in" type="date" id="dari" value="' + esc(d.dari) + '"></label>' +
+      '<label class="f"><span class="lbl">Sampai</span><input class="in" type="date" id="sampai" value="' + esc(d.sampai) + '"></label></div>' +
+      '<div class="row"><button class="btn sek" style="flex:1" data-act="tampil">Tampilkan</button><button class="btn" style="flex:1" data-act="export">Export Excel</button></div></div>';
+    h += '<div class="grid">' + [['Total tiket', d.hitung.total, '#12211F'], ['Menunggu', d.hitung.Menunggu || 0, '#7A4100'], ['Disetujui', d.hitung.Disetujui || 0, '#1B6B3E'], ['Ditolak', d.hitung.Ditolak || 0, '#A1231B']]
+      .map(function (s) { return '<div class="card" style="gap:2px"><p class="lbl">' + s[0] + '</p><p class="big" style="color:' + s[2] + '">' + s[1] + '</p></div>'; }).join('') + '</div>';
+    h += '<div class="scroll"><table><thead><tr><th>Tgl shift</th><th>Shift</th><th>NRP</th><th>Nama</th><th>Unit</th><th>Jenis</th><th>Gel</th><th>Diajukan</th><th>Istirahat</th><th>Area rest</th><th>Area FC</th><th>SpO2</th><th>Status</th><th>Pengawas</th><th>Alasan</th><th>Foto bukti</th></tr></thead><tbody>';
+    d.tiket.forEach(function (t) {
+      h += '<tr><td>' + esc(t.TanggalShift) + '</td><td>' + esc(t.Shift) + '</td><td>' + esc(t.NRP) + '</td><td>' + esc(t.Nama) + '</td><td>' + esc(t.UnitNo) + '</td><td>' + esc(t.Jenis) + '</td><td>' + esc(t.Gelombang) + '</td><td>' + esc(t.WaktuAjukan.slice(-5)) + '</td><td>' + esc(t.IstirahatMenit) + ' m</td><td>' + esc(t.AreaRest || '-') + '</td><td>' + esc(t.AreaFC || '-') + '</td><td>' + esc(t.SpO2 || '-') + '</td><td><span class="chip ' + chipStatus(t.Status) + '">' + esc(t.Status) + '</span></td><td>' + esc(t.Pengawas || '-') + '</td><td>' + esc(t.Alasan || '') + '</td><td>' + tombolFoto(t) + '</td></tr>';
+    });
+    h += '</tbody></table></div>' + (d.tiket.length ? '' : '<p class="muted">Belum ada tiket pada rentang tanggal ini.</p>');
+  } else if (S.atab === 'mps') {
+    h += tabMps(d);
+  } else if (S.atab === 'x-mps-lama') {
+    h += '<div class="card"><p class="lbl">Data MPS saat ini</p><p style="margin:0">Periode <strong>' + esc(d.mps.periode || '-') + '</strong> · ' + d.mps.total + ' baris · ' + d.mps.rtp + ' operator RTP · ' + d.mps.ok + ' OK (3x Dumping) · ' + (d.mps.rtp - d.mps.ok) + ' NOK (3x Loading)</p></div>';
+    h += '<div class="card"><p class="lbl">Upload Excel MPS bulan baru</p><p class="muted">Pilih file DBASE SYARAT EXTEND TRIP. Aplikasi membaca sheet <strong>DBASE</strong>: NRP, Nama, Spesifik, Status Akhir Eligible Extend, dan kolom-kolom kriteria untuk alasan NOK. Hanya kolom itu yang disimpan.</p>' +
+      '<input type="file" id="fmps" accept=".xlsx,.xls,.xlsm" class="in" style="padding-top:9px">' +
+      '<label class="f"><span class="lbl">Periode</span><input class="in" id="periode" placeholder="cth. Desember 2026" value="' + esc(S.mpsPreview ? S.mpsPreview.periode : '') + '"></label>' +
+      '<button class="btn sek" data-act="cekMps">Periksa file</button>';
+    if (S.mpsPreview) {
+      var p = S.mpsPreview;
+      h += '<div style="background:#EEF6F5;border-radius:10px;padding:10px 12px"><p style="margin:0;font-weight:700">Hasil pemeriksaan: ' + esc(p.nama) + '</p>' +
+        '<p class="muted">' + p.rows.length + ' NRP terbaca · ' + p.rtp + ' RTP · ' + p.ok + ' OK · ' + (p.rtp - p.ok) + ' NOK' + (p.dobel ? ' · ' + p.dobel + ' NRP ganda (dilewati)' : '') + (p.kosong ? ' · ' + p.kosong + ' status kosong/#N/A (dianggap NOK)' : '') + '</p></div>' +
+        '<button class="btn" data-act="uploadMps">Simpan &amp; ganti data MPS</button>';
+    }
+    h += '</div>';
+  } else if (S.atab === 'pengguna') {
+    var e = S.edit || { nrp: '', nama: '', peran: 'pengawas', aktif: 'Ya' };
+    h += '<div class="card"><p class="lbl">' + (S.edit ? 'Ubah pengguna' : 'Tambah pengawas / CTMS / admin / MPS') + '</p><div class="grid">' +
+      '<label class="f"><span class="lbl">NRP</span><input class="in" id="unrp" value="' + esc(e.nrp) + '"' + (S.edit ? ' disabled' : '') + '></label>' +
+      '<label class="f"><span class="lbl">Nama</span><input class="in" id="unama" value="' + esc(e.nama) + '"></label>' +
+      '<label class="f"><span class="lbl">Peran</span><select class="in" id="uperan">' + ['pengawas', 'ctms', 'admin', 'mps'].map(function (r) { return '<option' + (e.peran === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f"><span class="lbl">Aktif</span><select class="in" id="uaktif"><option' + (e.aktif !== 'Tidak' ? ' selected' : '') + '>Ya</option><option' + (e.aktif === 'Tidak' ? ' selected' : '') + '>Tidak</option></select></label></div>' +
+      '<div class="row"><button class="btn" style="flex:1" data-act="simpanUser">Simpan</button>' + (S.edit ? '<button class="btn sek" style="flex:1" data-act="batalEdit">Batal</button>' : '') + '</div>' +
+      '<p class="muted">PIN awal pengguna baru = 4 karakter terakhir NRP. Saat pertama masuk, mereka diminta membuat PIN baru.</p></div>';
+    h += '<div class="scroll"><table><thead><tr><th>NRP</th><th>Nama</th><th>Peran</th><th>Aktif</th><th>PIN</th><th></th></tr></thead><tbody>';
+    d.pengguna.forEach(function (u) {
+      h += '<tr><td>' + esc(u.nrp) + '</td><td>' + esc(u.nama) + '</td><td>' + esc(u.peran) + '</td><td>' + esc(u.aktif) + '</td><td>' + (u.pinAwal ? 'PIN awal' : 'Sudah diganti') + '</td>' +
+        '<td><button class="btn sek kcl" data-act="editUser" data-nrp="' + esc(u.nrp) + '">Ubah</button> <button class="btn sek kcl" data-act="resetPin" data-nrp="' + esc(u.nrp) + '">Reset PIN</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<div class="card"><p class="lbl">Reset PIN operator</p><p class="muted">Untuk operator yang lupa PIN. PIN kembali ke 4 digit terakhir NRP.</p><div class="row"><input class="in" id="opnrp" placeholder="NRP operator" inputmode="numeric"><button class="btn sek kcl" data-act="resetPinOp">Reset</button></div></div>';
+  } else if (S.atab === 'aturan') {
+    h += '<div class="card"><p class="lbl">Pengaturan aturan</p><p class="muted">Perubahan langsung berlaku untuk semua pengguna dan tercatat di Riwayat. Hanya admin yang bisa membuka menu ini.</p>';
+    d.pengaturan.forEach(function (p) {
+      h += '<label class="f"><span class="lbl">' + esc(p.ket) + '</span><input class="in" data-set="' + esc(p.k) + '" value="' + esc(p.v) + '"' + (p.t === 'int' ? ' inputmode="numeric"' : '') + '></label>';
+    });
+    h += '<button class="btn" data-act="simpanAturan">Simpan pengaturan</button></div>';
+  } else {
+    h += '<div class="card"><p class="lbl">Riwayat upload &amp; perubahan</p>';
+    if (!d.riwayat.length) h += '<p class="muted">Belum ada.</p>';
+    d.riwayat.forEach(function (r) { h += '<div style="border-bottom:1px solid #E4EAE8;padding:6px 0"><p style="margin:0;font-weight:600">' + esc(r.Jenis) + ' · ' + esc(r.Waktu) + '</p><p class="muted">' + esc(r.Oleh) + ' · ' + esc(r.NamaFile) + ' · ' + esc(r.Jumlah) + (r.Catatan ? ' · ' + esc(r.Catatan) : '') + '</p></div>'; });
+    h += '</div>';
+  }
+  h += '<button class="btn sek" data-act="keGantiPin">Ganti PIN</button>';
+  return h;
+}
+
+/* ---------- baca Excel ---------- */
+function bacaFile(input) {
+  return new Promise(function (res, rej) {
+    var f = input && input.files && input.files[0];
+    if (!f) return rej(new Error('Pilih file Excel dulu.'));
+    if (typeof XLSX === 'undefined') return rej(new Error('Pembaca Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.'));
+    var fr = new FileReader();
+    fr.onload = function () {
+      var wb;
+      try { wb = XLSX.read(new Uint8Array(fr.result), { type: 'array' }); } catch (e) { return rej(new Error('File tidak bisa dibaca sebagai Excel.')); }
+      // Sel berisi error Excel (#N/A, #VALUE!, dll.) dianggap kosong.
+      wb.SheetNames.forEach(function (n) { var s = wb.Sheets[n]; Object.keys(s).forEach(function (k) { if (k[0] !== '!' && s[k].t === 'e') { s[k].t = 's'; s[k].v = ''; } }); });
+      res({ nama: f.name, wb: wb });
+    };
+    fr.onerror = function () { rej(new Error('File tidak bisa dibaca.')); };
+    fr.readAsArrayBuffer(f);
+  });
+}
+function cariTabel(wb, cocok, utama) {
+  var nama = wb.SheetNames.slice().sort(function (a, b) { return (b.toUpperCase() === utama) - (a.toUpperCase() === utama); });
+  for (var s = 0; s < nama.length; s++) {
+    var a = XLSX.utils.sheet_to_json(wb.Sheets[nama[s]], { header: 1, raw: true, defval: '' });
+    for (var i = 0; i < Math.min(15, a.length); i++) {
+      var head = a[i].map(function (x) { return String(x).replace(/\s+/g, ' ').trim().toUpperCase(); });
+      if (cocok(head)) return { sheet: nama[s], rows: a, hi: i, head: head };
+    }
+  }
+  return null;
+}
+function kol(head, f) { for (var i = 0; i < head.length; i++) if (f(head[i])) return i; return -1; }
+function parseMps(wb) {
+  var t = cariTabel(wb, function (h) { return h.indexOf('NRP') >= 0 && h.indexOf('NAMA') >= 0 && h.some(function (x) { return x.indexOf('STATUS AKHIR') >= 0; }); }, 'DBASE');
+  if (!t) throw new Error('Sheet DBASE dengan kolom NRP, NAMA, dan STATUS AKHIR ELLIGIBLE EXTEND tidak ditemukan.');
+  var H = t.head, iN = H.indexOf('NRP'), iNm = H.indexOf('NAMA'), iSp = kol(H, function (x) { return x === 'SPESIFIK'; }), iSt = kol(H, function (x) { return x.indexOf('STATUS AKHIR') >= 0; });
+  var krit = [
+    [kol(H, function (x) { return x.indexOf('MIN 1 TAHUN') >= 0; }), 'Masa kerja Hauling kurang dari 1 tahun'],
+    [kol(H, function (x) { return x.indexOf('UMUR') >= 0; }), 'Usia di bawah 25 tahun (masa kerja 1–2 tahun)'],
+    [kol(H, function (x) { return x.indexOf('STATUS') >= 0 && x.indexOf('PDTY') >= 0; }), 'Produktivitas di bawah syarat'],
+    [kol(H, function (x) { return x.indexOf('SPDK AKTIF LOUIS') >= 0; }), 'SPDK overspeed aktif'],
+    [kol(H, function (x) { return x.indexOf('SPDK AKTIF >2') >= 0; }), 'SPDK overspeed aktif']
+  ].filter(function (k) { return k[0] >= 0; });
+  var iJoin = H.indexOf('JOIN DATE HAULING'), iMasa = H.indexOf('MASA KERJA HAULING');
+  var iBulan = kol(H, function (x) { return x.indexOf('MID (MONTH)') === 0; });
+  var iUsia = kol(H, function (x) { return x.indexOf('USIA') === 0; });
+  var iPdty = kol(H, function (x) { return x.indexOf('PDTY RATE') === 0; });
+  var iSpdk = kol(H, function (x) { return x.indexOf('SPDK') >= 0 && x.indexOf('PELANGGARAN OVERSPEED') >= 0; });
+  var kMasa = kol(H, function (x) { return x.indexOf('MIN 1 TAHUN') >= 0; }), kUsia = kol(H, function (x) { return x.indexOf('UMUR') >= 0; });
+  var kPdty = kol(H, function (x) { return x.indexOf('STATUS') >= 0 && x.indexOf('PDTY') >= 0; });
+  var kSp1 = kol(H, function (x) { return x.indexOf('SPDK AKTIF LOUIS') >= 0; }), kSp2 = kol(H, function (x) { return x.indexOf('SPDK AKTIF >2') >= 0; });
+  var out = [], lihat = {}, dobel = 0, rtp = 0, ok = 0, kosong = 0;
+  for (var r = t.hi + 1; r < t.rows.length; r++) {
+    var row = t.rows[r], nrp = String(row[iN]).trim();
+    if (!/^\d{5,12}$/.test(nrp)) continue;
+    if (lihat[nrp]) { dobel++; continue; }
+    lihat[nrp] = 1;
+    var sp = iSp >= 0 ? String(row[iSp]).trim().toUpperCase() : 'RTP', stRaw = String(row[iSt]).trim().toUpperCase(), st = stRaw === 'OK' ? 'OK' : 'NOK';
+    var sk = function (i) { return i >= 0 ? String(row[i]).trim().toUpperCase() : ''; };
+    var jd = iJoin >= 0 && typeof row[iJoin] === 'number' ? row[iJoin] : null;
+    var pd = iPdty >= 0 && typeof row[iPdty] === 'number' ? row[iPdty] : null;
+    var detail = {
+      join: jd ? tglIndo(jd) : '', bisa: jd ? tglIndo(jd + 365) : '',
+      masa: iMasa >= 0 ? String(row[iMasa]).replace(/\s+/g, ' ').trim().toLowerCase() : '',
+      bulan: iBulan >= 0 && typeof row[iBulan] === 'number' ? row[iBulan] : '',
+      usia: iUsia >= 0 && typeof row[iUsia] === 'number' ? row[iUsia] : '',
+      pdty: pd === null ? '' : (Math.round((pd <= 1.5 ? pd * 100 : pd) * 10) / 10),
+      spdk: iSpdk >= 0 ? (typeof row[iSpdk] === 'number' ? tglIndo(row[iSpdk]) : String(row[iSpdk]).trim()) : '',
+      st: { masa: sk(kMasa), usia: sk(kUsia), pdty: sk(kPdty), spdk: (sk(kSp1) === 'NOK' || sk(kSp2) === 'NOK') ? 'NOK' : (sk(kSp1) || sk(kSp2)) }
+    };
+    if (stRaw !== 'OK' && stRaw !== 'NOK') kosong++;
+    var alasan = [];
+    if (st === 'NOK') {
+      if (sp !== 'RTP') alasan.push('Spesifik ' + sp);
+      krit.forEach(function (k) { var v = String(row[k[0]]).trim().toUpperCase(); if (v !== 'OK' && alasan.indexOf(k[1]) < 0) alasan.push(k[1]); });
+      if (!alasan.length) alasan.push('Status akhir NOK di Excel MPS');
+    }
+    if (sp === 'RTP') { rtp++; if (st === 'OK') ok++; }
+    out.push([nrp, String(row[iNm]).trim(), sp, st, alasan.join('; '), JSON.stringify(detail)]);
+  }
+  if (!out.length) throw new Error('Tidak ada NRP yang terbaca di sheet ' + t.sheet + '.');
+  return { rows: out, dobel: dobel, rtp: rtp, ok: ok, kosong: kosong };
+}
+function tglIndo(v) {
+  var d = new Date(Math.round((v - 25569) * 86400000));
+  return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+}
+function tglExcel(v) {
+  if (typeof v !== 'number') return String(v || '').trim();
+  var d = new Date(Math.round((v - 25569) * 86400000)), p = function (n) { return String(n).padStart(2, '0'); };
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+}
+function parseCtms(wb) {
+  var t = cariTabel(wb, function (h) { return h.indexOf('UNIT NO') >= 0 && h.indexOf('START REST') >= 0; }, 'RAW DATA');
+  if (!t) throw new Error('Sheet Raw Data dengan kolom Unit No dan Start Rest tidak ditemukan.');
+  var H = t.head, iU = H.indexOf('UNIT NO'), iL = H.indexOf('LOCATION'), iS = H.indexOf('START REST'), iE = H.indexOf('LAST UPDATE'), iD = H.indexOf('DURATION');
+  var out = [];
+  for (var r = t.hi + 1; r < t.rows.length; r++) {
+    var row = t.rows[r], unit = String(row[iU]).trim();
+    if (!unit) continue;
+    var s = row[iS], e = iE >= 0 ? row[iE] : '', menit;
+    if (typeof s === 'number' && typeof e === 'number') menit = (e - s) * 1440;
+    else if (iD >= 0 && typeof row[iD] === 'number') menit = row[iD] * 1440;
+    else continue;
+    out.push([unit, iL >= 0 ? String(row[iL]).trim() : '', tglExcel(s), tglExcel(e), Math.round(menit)]);
+  }
+  if (!out.length) throw new Error('Tidak ada data istirahat yang terbaca di sheet ' + t.sheet + '.');
+  return out;
+}
+// Sheet "data wb": pasangan unit -> NRP & nama operator (data terakhir per unit, seperti rumus LOOKUP di Excel CTMS).
+function parseWb(wb) {
+  var t = cariTabel(wb, function (h) { return h.indexOf('UNIT') >= 0 && h.indexOf('NRP') >= 0 && h.indexOf('OPERATOR') >= 0; }, 'DATA WB');
+  if (!t) return [];
+  var H = t.head, iU = H.indexOf('UNIT'), iN = H.indexOf('NRP'), iO = H.indexOf('OPERATOR'), map = {};
+  for (var r = t.hi + 1; r < t.rows.length; r++) {
+    var row = t.rows[r], m = String(row[iU]).match(/(\d+)\D*$/), nrp = row[iN];
+    nrp = typeof nrp === 'number' ? String(Math.round(nrp)) : String(nrp).trim();
+    if (m && /^\d{5,12}$/.test(nrp)) map[String(parseInt(m[1], 10))] = [String(parseInt(m[1], 10)), nrp, String(row[iO]).trim()];
+  }
+  return Object.keys(map).map(function (k) { return map[k]; });
+}
+
+/* ---------- aksi ---------- */
+var ACT = {
+  keluar: function () { keluar(); },
+  login: function (el) {
+    var nrp = document.getElementById('nrp').value, pin = document.getElementById('pin').value;
+    sedang(el, true);
+    api('login', nrp, pin).then(function (r) { simpanSesi(r.token, r.user); if (r.pinAwal) { S.view = 'gantipin'; render(); } else mulai(); })
+      .catch(function (e) { toast(e.message, true); }).then(function () { sedang(el, false); });
+  },
+  keGantiPin: function () { clearInterval(S.timer); S.view = 'gantipin'; render(); },
+  gantipin: function (el) {
+    var a = document.getElementById('p1').value, b = document.getElementById('p2').value;
+    if (a !== b) return toast('PIN tidak sama.', true);
+    sedang(el, true);
+    api('gantiPin', S.token, a).then(function (r) { simpanSesi(r.token, r.user); toast('PIN baru tersimpan.'); mulai(); })
+      .catch(function (e) { toast(e.message, true); }).then(function () { sedang(el, false); });
+  },
+  muatOp: function (el) { sedang(el, true); muatOp().then(function () { sedang(el, false); }); },
+  cekUnit: function (el) { S.unit = document.getElementById('unit').value.trim(); localStorage.setItem('ewh_unit', S.unit); sedang(el, true); muatOp().then(function () { sedang(el, false); }); },
+  tutupAlarm: function () { S.alarmOpen = false; render(); },
+  ajukan: function (el) {
+    sedang(el, true);
+    var d0 = S.data, w = Date.now();
+    var lokal = { ID: '', Status: 'Antre', Jenis: d0.jenis, Gelombang: S.gel, UnitNo: S.unit, WaktuAjukan: tglJam(w), JamParkir: S.gel === '1' ? d0.aturan.gel1 : d0.aturan.gel2, Alasan: '' };
+    kirimAtauAntre('ajukanTiket', { unitNo: S.unit, gel: S.gel, rit2: S.rit2, areaFc: S.fc.area, fotoFc: S.fc.foto, waktu: w }, 'Pengajuan extend ' + d0.jenis, lokal).then(function (d) {
+      S.alarmOpen = false; S.fc = { area: '', foto: '' };
+      S.data = timpaAntre(d || S.data); render();
+      toast(d ? 'Tiket terkirim ke pengawas CSA 46.' : 'Tidak ada sinyal. Tiket disimpan di HP dan terkirim otomatis nanti.');
+    }).catch(function (e) { toast(e.message, true); sedang(el, false); });
+  },
+  muatPw: function (el) { sedang(el, true); muatPw().then(function () { sedang(el, false); }); },
+  tutupNotif: function (el) { S.notifs.splice(Number(el.dataset.i), 1); render(); },
+  setujui: function (el) { putuskan(el, 'setujui'); },
+  tolak: function (el) { putuskan(el, 'tolak'); },
+  uploadCtms: function (el) {
+    sedang(el, true);
+    bacaFile(document.getElementById('fctms')).then(function (f) {
+      var rows = parseCtms(f.wb), wbRows = parseWb(f.wb);
+      return api('uploadCtms', S.token, f.nama, rows, wbRows).then(function (d) {
+        S.data = d; render();
+        toast(rows.length + ' catatan istirahat tersimpan' + (wbRows.length ? ', ' + wbRows.length + ' unit punya NRP dari data WB.' : '. Sheet data wb tidak ditemukan, NRP diambil dari tiket.'));
+      });
+    })
+      .catch(function (e) { toast(e.message, true); }).then(function () { sedang(el, false); });
+  },
+  atab: function (el) { S.atab = el.dataset.t; render(); },
+  tampil: function () { muatAdmin(document.getElementById('dari').value, document.getElementById('sampai').value); },
+  export: function () {
+    var d = S.data;
+    if (typeof XLSX === 'undefined') return toast('Pembaca Excel belum termuat. Periksa koneksi internet.', true);
+    if (!d.tiket.length) return toast('Tidak ada tiket untuk diexport.', true);
+    var lnk = function (id) { return id ? 'https://drive.google.com/file/d/' + id + '/view' : ''; };
+    var rows = d.tiket.slice().reverse().map(function (t) {
+      return { 'Tanggal Shift': t.TanggalShift, 'Shift': t.Shift, 'NRP': t.NRP, 'Nama': t.Nama, 'Unit': t.UnitNo, 'Jenis Extend': t.Jenis, 'Gelombang': t.Gelombang,
+        'Jam Parkir': t.JamParkir, 'Waktu Ajukan': t.WaktuAjukan, 'Istirahat (menit)': Number(t.IstirahatMenit) || '', 'Status': t.Status, 'SpO2': t.SpO2,
+        'Visual': t.Visual, 'Stretching': t.Stretching, 'Form Kesanggupan': t.FormKesanggupan, 'Pengawas': t.Pengawas, 'Waktu Proses': t.WaktuProses, 'Alasan': t.Alasan, 'Area Rest': t.AreaRest, 'Mulai Rest': t.WaktuMulaiRest, 'Area Fatigue Check': t.AreaFC, 'Foto Rest': lnk(t.FotoRest), 'Foto Fatigue Check': lnk(t.FotoFC),
+        'Foto SpO2': lnk(t.FotoSpO2), 'Foto Visual': lnk(t.FotoVisual), 'Foto Stretching': lnk(t.FotoStretching), 'Foto Form': lnk(t.FotoForm) };
+    });
+    try {
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Rekap');
+      XLSX.writeFile(wb, 'Rekap_EWH_' + d.dari + '_sd_' + d.sampai + '.xlsx');
+    } catch (e) { toast('Unduhan diblokir browser. Buka Google Sheet, sheet "Tiket", lalu File > Download.', true); }
+  },
+  cekMps: function (el) {
+    sedang(el, true);
+    bacaFile(document.getElementById('fmps')).then(function (f) {
+      var p = parseMps(f.wb), per = document.getElementById('periode').value.trim();
+      p.nama = f.nama; p.periode = per || f.nama.replace(/\.[^.]+$/, '');
+      S.mpsPreview = p; render();
+    }).catch(function (e) { S.mpsPreview = null; render(); toast(e.message, true); }).then(function () { sedang(el, false); });
+  },
+  uploadMps: function (el) {
+    var p = S.mpsPreview; if (!p) return;
+    var per = document.getElementById('periode').value.trim() || p.periode;
+    sedang(el, true);
+    api('uploadMps', S.token, p.nama, per, p.rows).then(function (d) { S.data = d; S.mpsPreview = null; render(); toast('Data MPS tersimpan.'); })
+      .catch(function (e) { toast(e.message, true); sedang(el, false); });
+  },
+  editUser: function (el) { var u = S.data.pengguna.filter(function (x) { return x.nrp === el.dataset.nrp; })[0]; S.edit = u; render(); },
+  batalEdit: function () { S.edit = null; render(); },
+  simpanUser: function (el) {
+    var d = { nrp: S.edit ? S.edit.nrp : document.getElementById('unrp').value, nama: document.getElementById('unama').value, peran: document.getElementById('uperan').value, aktif: document.getElementById('uaktif').value };
+    sedang(el, true);
+    api('simpanPengguna', S.token, d).then(function (r) { S.data = r; S.edit = null; render(); toast('Pengguna tersimpan.'); })
+      .catch(function (e) { toast(e.message, true); sedang(el, false); });
+  },
+  resetPin: function (el) {
+    if (!confirm('Kembalikan PIN ' + el.dataset.nrp + ' ke PIN awal (4 karakter terakhir NRP)?')) return;
+    api('resetPin', S.token, el.dataset.nrp).then(function (r) { S.data = r; render(); toast('PIN direset.'); }).catch(function (e) { toast(e.message, true); });
+  },
+  resetPinOp: function () {
+    var n = document.getElementById('opnrp').value.trim(); if (!n) return toast('Isi NRP operator.', true);
+    api('resetPinOperator', S.token, n).then(function (m) { toast(m); }).catch(function (e) { toast(e.message, true); });
+  },
+  lihatFoto: function (el) {
+    sedang(el, true);
+    api('lihatFoto', S.token, el.dataset.f).then(function (u) { tampilFoto(u, el.dataset.j); })
+      .catch(function (e) { toast(e.message, true); }).then(function () { sedang(el, false); });
+  },
+  simpanRest: function (el) {
+    sedang(el, true);
+    var w = Date.now(), lokal = { area: S.rest.area, waktu: jam(w), unitNo: S.unit, cocok: 'antre' };
+    kirimAtauAntre('catatRest', { area: S.rest.area, foto: S.rest.foto, unitNo: S.unit, waktu: w }, 'Bukti mulai istirahat (' + S.rest.area + ')', lokal).then(function (d) {
+      S.rest = { area: '', foto: '' };
+      S.data = timpaAntre(d || S.data); render();
+      toast(d ? 'Bukti mulai istirahat tersimpan.' : 'Tidak ada sinyal. Bukti disimpan di HP dan terkirim otomatis nanti.');
+    }).catch(function (e) { toast(e.message, true); sedang(el, false); });
+  },
+  kirimAntre: function (el) { sedang(el, true); kirimAntre().then(function () { sedang(el, false); if (S.view === 'operator') muatOp(true); }); },
+  tutupGagal: function (el) { S.gagal.splice(Number(el.dataset.i), 1); simpanGagal(); render(); },
+  pasang: function () { if (S.pasang) { S.pasang.prompt(); S.pasang = null; render(); } },
+  muatMps: function (el) { sedang(el, true); muatMps().then(function () { sedang(el, false); }); },
+  simpanAturan: function (el) {
+    var v = {}; Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (i) { v[i.dataset.set] = i.value; });
+    sedang(el, true);
+    api('simpanPengaturan', S.token, v).then(function (r) { S.data = r; render(); toast('Pengaturan tersimpan dan langsung berlaku.'); })
+      .catch(function (e) { toast(e.message, true); sedang(el, false); });
+  }
+};
+function putuskan(el, aksi) {
+  var id = el.dataset.id, s = pwState(id);
+  if (aksi === 'tolak' && !confirm('Tolak tiket ini?')) return;
+  sedang(el, true);
+  api('putuskanTiket', S.token, id, { aksi: aksi, spo2: s.spo2, visual: s.visual, stretch: s.stretch, form: s.form, alasan: s.alasan, foto: s.foto })
+    .then(function (d) { S.data = d; delete S.pw[id]; render(); toast(aksi === 'setujui' ? 'Tiket disetujui.' : 'Tiket ditolak.'); })
+    .catch(function (e) { toast(e.message, true); sedang(el, false); });
+}
+
+document.addEventListener('click', function (e) {
+  audioInit();
+  var el = e.target.closest('[data-act]');
+  if (el && !el.disabled && ACT[el.dataset.act]) ACT[el.dataset.act](el, e);
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t.id === 'gel') { S.gel = t.value; render(); }
+  else if (t.id === 'rit2') { S.rit2 = t.checked; render(); }
+  else if (t.dataset.pw && t.type === 'checkbox') { pwState(t.dataset.pw)[t.dataset.k] = t.checked; render(); }
+  else if (t.id === 'restArea') { S.rest.area = t.value; render(); }
+  else if (t.id === 'restFoto') {
+    toast('Memproses foto…');
+    kompres(t.files && t.files[0]).then(function (u) { S.rest.foto = u; render(); toast('Foto siap. Tekan Simpan bukti istirahat.'); }).catch(function (er) { toast(er.message, true); });
+  }
+  else if (t.id === 'fcArea') { S.fc.area = t.value; render(); }
+  else if (t.id === 'fcFoto') {
+    toast('Memproses foto…');
+    kompres(t.files && t.files[0]).then(function (u) { S.fc.foto = u; render(); toast('Foto Fatigue Check siap.'); }).catch(function (er) { toast(er.message, true); });
+  }
+  else if (t.dataset.foto) {
+    var id = t.dataset.foto, k = t.dataset.k;
+    toast('Memproses foto…');
+    kompres(t.files && t.files[0]).then(function (u) { pwState(id).foto[k] = u; render(); toast('Foto ' + FOTO_NAMA[k] + ' tersimpan sementara. Akan terkirim saat Setujui/Tolak.'); })
+      .catch(function (er) { toast(er.message, true); });
+  }
+});
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.dataset.pw && t.type !== 'checkbox') {
+    pwState(t.dataset.pw)[t.dataset.k] = t.value;
+    if (t.dataset.k === 'spo2') { var pos = t.selectionStart; render(); var n = app.querySelector('[data-pw="' + t.dataset.pw + '"][data-k="spo2"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } }
+  } else if (t.id === 'q') { S.q = t.value; var pos2 = t.selectionStart; render(); var q = document.getElementById('q'); q.focus(); q.setSelectionRange(pos2, pos2); }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && (e.target.id === 'pin' || e.target.id === 'nrp')) ACT.login(document.querySelector('[data-act="login"]'));
+});
+// PWA: simpan aplikasi di HP supaya tetap bisa dibuka tanpa sinyal, dan kirim antrean saat sinyal kembali.
+if (!diAppsScript() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.pasang = e; if (S.view === 'login') render(); });
+window.addEventListener('online', function () { kirimAntre().then(function () { if (S.view === 'operator') muatOp(true); }); });
+setInterval(function () { if (antreSaya().length) kirimAntre().then(function () { if (S.view === 'operator' && !antreSaya().length) muatOp(true); }); }, 20000);
+mulai();
+</script>
+</body>
+</html>
