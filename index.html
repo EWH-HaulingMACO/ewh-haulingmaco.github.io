@@ -6,69 +6,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EWH Hauling MACO</title>
 <meta name="apple-mobile-web-app-title" content="EWH Hauling MACO">
-<meta name="theme-color" content="#0E5B5B">
+<meta name="theme-color" content="#004C78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="config.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
+:root{--bg:#EEF4F8;--card:#fff;--txt:#1F2D3D;--mut:#55667A;--line:#E2E9EF;--line2:#C4D1DC;--pri:#004C78;--pri2:#003A5C;--prit:#004C78;--pribg:#E6F0F6;--acc:#E8772E;--teal:#0E7C86;--tealbg:#E0F2F3;--okt:#146C2E;--okbg:#E7F6EC;--wrnt:#9A4A06;--wrnbg:#FFF1E0;--badt:#B42318;--badbg:#FDECEC;--badl:#F1B8B2;--soft:#F4F8FB;--abu:#EEF2F6;--abut:#33425A;--dis:#C9D2DE;--dist:#4A5464;--hdr:#004C78;--sh:0 6px 18px rgba(15,23,42,.08)}
+body.gelap{--bg:#021C2E;--card:#0A2B42;--txt:#E6EEF5;--mut:#9FB3C4;--line:#12394F;--line2:#2A5A73;--pri:#1F7DB8;--pri2:#2B8CC8;--prit:#7CC4EC;--pribg:#0E3550;--tealbg:#0E3550;--okt:#5BD18B;--okbg:#123D2A;--wrnt:#F5B97F;--wrnbg:#3A2412;--badt:#FF9A90;--badbg:#3D1716;--badl:#7A2E28;--soft:#0E3550;--abu:#12394F;--abut:#C9D8E4;--dis:#1D4A63;--dist:#9FB3C4;--hdr:#051F33;--sh:none}
 *{box-sizing:border-box}
-body{margin:0;background:#F3F6F5;color:#12211F;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{background:#0E5B5B;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:18px}
-header p{margin:0;font-size:12px;color:#CFE3E0}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--hdr);color:#fff;padding:16px 16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.hd{display:flex;align-items:center;gap:12px;min-width:0}
+.av{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#1F2D3D;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none}
+.app{margin:0;font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.85}
+header h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header p#sub{margin:0;font-size:12px;color:#CFE2EE}
+.hdr-r{display:flex;align-items:center;gap:4px;flex:none}
+.ikon{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 main{padding:14px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-main.lebar{max-width:1100px}
-h2{margin:0;font-size:18px}
-.card{background:#fff;border:1px solid #D5DEDB;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.lbl{font-size:11px;font-weight:700;color:#4A5956;letter-spacing:.06em;text-transform:uppercase;margin:0}
-.muted{color:#4A5956;font-size:13px;margin:0}
-.btn{min-height:46px;border:0;border-radius:12px;font:600 15px system-ui,sans-serif;cursor:pointer;padding:0 16px;background:#0E5B5B;color:#fff}
-.btn:disabled{background:#C9D2D0;color:#4A5956;cursor:not-allowed}
-.btn.sek{background:#EEF3F2;color:#0E5B5B;border:1px solid #B8C4C1}
-.btn.mrh{background:#FDE8E6;color:#A1231B}
-.btn.hjau{background:#1B6B3E}
-.btn.hjau:disabled{background:#C9D2D0;color:#4A5956}
-.btn.kcl{min-height:40px;font-size:13px;padding:0 12px}
-.btn.teks{background:transparent;color:#F0B44C;min-height:36px;padding:0 6px}
-.in{min-height:44px;border:1px solid #B8C4C1;border-radius:10px;padding:0 12px;font:15px system-ui,sans-serif;width:100%;background:#fff;color:#12211F}
+main.lebar{max-width:1180px}
+h2{margin:0;font-size:19px;font-weight:800}
+.card{background:var(--card);border:0;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--sh)}
+.lbl{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin:0}
+.muted{color:var(--mut);font-size:13px;margin:0}
+.btn{min-height:50px;border:0;border-radius:14px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;padding:0 16px;background:var(--pri);color:#fff}
+.btn:disabled{background:var(--dis);color:var(--dist);cursor:not-allowed}
+.btn.sek{background:var(--pribg);color:var(--prit);border:0}
+.btn.mrh{background:var(--card);color:var(--badt);border:1.5px solid var(--badl)}
+.btn.hjau{background:#1E7B45}
+.btn.hjau:disabled{background:var(--dis);color:var(--dist)}
+.btn.kcl{min-height:44px;font-size:13px;padding:0 12px}
+.btn.teks{background:rgba(255,255,255,.14);color:#fff;min-height:44px;padding:0 12px;font-size:13px}
+.in{min-height:46px;border:1px solid var(--line2);border-radius:12px;padding:0 12px;font:15px Inter,system-ui,sans-serif;width:100%;background:var(--card);color:var(--txt)}
 label.f{display:flex;flex-direction:column;gap:6px}
-.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
-.ck input{width:22px;height:22px;accent-color:#0E5B5B;flex:none}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:500}
+.ck input{width:22px;height:22px;accent-color:var(--pri);flex:none}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;align-self:flex-start}
-.ok{background:#E3F4EA;color:#1B6B3E}.wrn{background:#FFF1DB;color:#7A4100}.bad{background:#FDE8E6;color:#A1231B}.abu{background:#EEF3F2;color:#33423F}
+.ok{background:var(--okbg);color:var(--okt)}.wrn{background:var(--wrnbg);color:var(--wrnt)}.bad{background:var(--badbg);color:var(--badt)}.abu{background:var(--abu);color:var(--abut)}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.req{display:flex;justify-content:space-between;gap:8px;font-size:13px}
-.big{font-size:26px;font-weight:700;margin:0}
-.alarm{background:#F0B44C;color:#2A1A00;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.notif{background:#12211F;color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
-.tabs{display:flex;gap:4px;background:#0A4646;padding:4px;border-radius:12px;flex-wrap:wrap}
-.tab{flex:1;min-height:40px;border:0;background:transparent;color:#D6E6E4;font:600 13px system-ui,sans-serif;border-radius:9px;cursor:pointer;white-space:nowrap;padding:0 8px}
-.tab.on{background:#fff;color:#0E5B5B}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:#fff;border:1px solid #D5DEDB;border-radius:12px;overflow:hidden}
-th,td{padding:8px;border-bottom:1px solid #E4EAE8;text-align:left;white-space:nowrap}
-th{background:#EEF3F2;color:#4A5956;font-weight:600}
+.req{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border-bottom:0}
+.big{font-size:30px;font-weight:800;margin:0}
+.ring{display:flex;align-items:center;gap:16px}
+.ring svg{flex:none}
+.titik{display:flex;align-items:center;gap:6px}
+.titik i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.titik i.on{background:var(--teal)}
+.titik i.mrh{background:var(--badt)}
+.alarm{background:var(--acc);color:#2A1A00;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.notif{background:var(--wrnbg);color:var(--txt);border:1px solid #F3D08A;border-radius:16px;padding:12px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.notif .btn.teks{background:transparent;color:var(--wrnt)}
+.tabs{display:flex;gap:4px;background:var(--hdr);padding:5px;border-radius:14px;flex-wrap:wrap}
+.tab{flex:1;min-height:44px;border:0;background:transparent;color:#CFE2EE;font:600 14px Inter,system-ui,sans-serif;border-radius:10px;cursor:pointer;white-space:nowrap;padding:0 10px}
+.tab.on{background:rgba(255,255,255,.18);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.scroll{overflow-x:auto;border-radius:16px;box-shadow:var(--sh)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--soft);color:var(--mut);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 tbody tr:last-child td{border-bottom:0}
-#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#12211F;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:92vw;display:none;z-index:9}
-#toast.err{background:#A1231B}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1F2D3D;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;max-width:92vw;display:none;z-index:9}
+#toast.err{background:#B42318}
 .foto{display:flex;align-items:center;gap:10px;margin:-2px 0 4px 34px}
-.foto img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #B8C4C1}
-.fkosong{font-size:12px;color:#7A4100}
+.foto img{width:60px;height:60px;object-fit:cover;border-radius:12px;border:1px solid var(--line2)}
+.fkosong{font-size:12px;color:var(--wrnt)}
 .fbtn{display:inline-flex;align-items:center;cursor:pointer}
 .lihat{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
 .lihat>div{max-width:min(92vw,720px)}
-.lihat img{max-width:100%;max-height:75vh;border-radius:10px;display:block}
+.lihat img{max-width:100%;max-height:75vh;border-radius:12px;display:block}
 .spin{opacity:.6;pointer-events:none}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>EWH Hauling MACO</h1><p id="sub">Uji coba · Section Production Hauling</p></div>
-  <div id="hdrBtn"></div>
+  <div class="hd"><div class="av" id="av" aria-hidden="true">EWH</div><div style="min-width:0"><p class="app">EWH HAULING MACO</p><h1 id="ttl">Extend Working Hours</h1><p id="sub">Uji coba · Section Production Hauling</p></div></div>
+  <div class="hdr-r"><button class="ikon" data-act="tema" id="btnTema" aria-label="Ganti mode gelap / terang"></button><div id="hdrBtn"></div></div>
 </header>
 <main id="app"><div class="card"><p class="muted">Memuat…</p></div></main>
 <div id="toast" role="status"></div>
@@ -173,13 +189,13 @@ function timpaAntre(d) {
 }
 function vSinyal() {
   var h = '', q = antreSaya();
-  if (S.offline) h += '<div class="card" style="border-color:#F0B44C;background:#FFF8EC"><p class="lbl" style="color:#7A4100">Tidak ada sinyal</p>' +
+  if (S.offline) h += '<div class="card" style="border-color:var(--acc);background:var(--wrnbg)"><p class="lbl" style="color:var(--wrnt)">Tidak ada sinyal</p>' +
     '<p class="muted">Menampilkan data terakhir' + (S.cacheT ? ' pukul ' + jam(S.cacheT) : '') + '. Bukti istirahat dan pengajuan extend tetap bisa disimpan; terkirim otomatis begitu ada sinyal.</p></div>';
-  if (q.length) h += '<div class="card" style="border-color:#F0B44C"><p class="lbl" style="color:#7A4100">' + q.length + ' data menunggu sinyal</p>' +
+  if (q.length) h += '<div class="card" style="border-color:var(--acc)"><p class="lbl" style="color:var(--wrnt)">' + q.length + ' data menunggu sinyal</p>' +
     q.map(function (x) { return '<p class="muted">• ' + esc(x.label) + ' (dibuat ' + jam(x.dibuat) + ')</p>'; }).join('') +
     '<button class="btn sek kcl" data-act="kirimAntre">Coba kirim sekarang</button></div>';
   S.gagal.forEach(function (g, i) {
-    h += '<div class="card" style="border-color:#F3B7B1;background:#FFF6F5"><p class="lbl" style="color:#A1231B">Tidak diterima server</p>' +
+    h += '<div class="card" style="border-color:var(--badl);background:var(--badbg)"><p class="lbl" style="color:var(--badt)">Tidak diterima server</p>' +
       '<p style="margin:0;font-weight:600">' + esc(g.label) + ' (dibuat ' + esc(g.waktu) + ')</p><p class="muted">' + esc(g.pesan) + '</p>' +
       '<button class="btn sek kcl" data-act="tutupGagal" data-i="' + i + '">Tutup</button></div>';
   });
@@ -207,18 +223,48 @@ function bunyi(n) {
 }
 function chipStatus(s) { return s === 'Disetujui' ? 'ok' : s === 'Ditolak' ? 'bad' : 'wrn'; }
 function ctmsLine(c) {
-  if (!c || !c.ada) return '<p class="muted" style="color:#A1231B">Data istirahat CTMS belum pernah di-upload.</p>';
-  return '<p class="muted"' + (c.lama ? ' style="color:#7A4100;font-weight:600"' : '') + '>Data istirahat CTMS per ' + esc(c.waktu) + ' (' + c.menitLalu + ' menit lalu)' + (c.lama ? ' · belum diperbarui, konfirmasi ke CTMS' : '') + '</p>';
+  if (!c || !c.ada) return '<p class="muted" style="color:var(--badt)">Data istirahat CTMS belum pernah di-upload.</p>';
+  return '<p class="muted"' + (c.lama ? ' style="color:var(--wrnt);font-weight:600"' : '') + '>Data istirahat CTMS per ' + esc(c.waktu) + ' (' + c.menitLalu + ' menit lalu)' + (c.lama ? ' · belum diperbarui, konfirmasi ke CTMS' : '') + '</p>';
 }
 
 /* ---------- render utama ---------- */
 function render() {
   var hb = document.getElementById('hdrBtn');
-  hb.innerHTML = S.user && S.view !== 'login' ? '<button class="btn teks" data-act="keluar">Keluar</button>' : '';
-  document.getElementById('sub').textContent = S.user && S.view !== 'login' ? S.user.nama + ' · ' + S.user.peran.toUpperCase() : 'Uji coba · Section Production Hauling';
+  var masuk = S.user && S.view !== 'login';
+  hb.innerHTML = masuk ? '<button class="btn teks" data-act="keluar">Keluar</button>' : '';
+  terapkanTema();
+  var nm = masuk ? String(S.user.nama || '') : '';
+  document.getElementById('av').textContent = masuk ? (nm.split(/\s+/).filter(function (w) { return /^[A-Za-z]/.test(w); }).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || 'EWH') : 'EWH';
+  document.getElementById('ttl').textContent = masuk ? 'Halo, ' + nm : 'Extend Working Hours';
+  var sh = S.data && S.data.shift ? ' · Shift ' + S.data.shift.shift : '';
+  document.getElementById('sub').textContent = masuk ? (S.user.peran === 'operator' ? 'NRP ' + S.user.nrp + (S.data && S.data.unitNo ? ' · Unit DT ' + S.data.unitNo : '') : S.user.peran.toUpperCase()) + sh : 'Uji coba · Section Production Hauling';
   app.className = S.view === 'admin' || S.view === 'ctms' ? 'lebar' : '';
   var v = { login: vLogin, gantipin: vGantiPin, operator: vOperator, pengawas: vPengawas, ctms: vCtms, admin: vAdmin, mps: vMps }[S.view];
   app.innerHTML = v ? v() : '<div class="card"><p class="muted">Memuat…</p></div>';
+}
+
+// Mode gelap: otomatis gelap pukul 18.00–06.00 (shift malam), bisa diganti manual lewat tombol di header.
+function temaGelap() {
+  var p = null; try { p = localStorage.getItem('ewh_tema'); } catch (e) {}
+  if (p === 'gelap') return true; if (p === 'terang') return false;
+  var j = new Date().getHours(); return j >= 18 || j < 6;
+}
+function terapkanTema() {
+  var g = temaGelap();
+  document.body.classList.toggle('gelap', g);
+  var b = document.getElementById('btnTema');
+  if (b) b.innerHTML = g ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>' :
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>';
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', g ? '#051F33' : '#004C78');
+}
+// Lingkaran progres istirahat (menit terkumpul dari batas minimal).
+function cincin(menit, batas, cukup) {
+  var keliling = 326.7, p = Math.max(0, Math.min(1, (menit || 0) / batas));
+  return '<svg width="108" height="108" viewBox="0 0 120 120" role="img" aria-label="Istirahat ' + menit + ' dari ' + batas + ' menit">' +
+    '<circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"></circle>' +
+    '<circle cx="60" cy="60" r="52" fill="none" stroke="' + (cukup ? '#2FA866' : 'var(--acc)') + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + keliling + '" stroke-dashoffset="' + (keliling * (1 - p)).toFixed(1) + '" transform="rotate(-90 60 60)"></circle>' +
+    '<text x="60" y="60" text-anchor="middle" font-size="30" font-weight="800" fill="var(--txt)" font-family="Inter, sans-serif">' + menit + '</text>' +
+    '<text x="60" y="80" text-anchor="middle" font-size="12" fill="var(--mut)" font-family="Inter, sans-serif">dari ' + batas + ' mnt</text></svg>';
 }
 
 function mulai() {
@@ -283,21 +329,24 @@ function vOperator() {
       '<span>Total istirahat unit ' + esc(d.unitNo) + ': ' + r.total + ' menit. Silakan ke CSA 46 untuk cek kesehatan, lalu ajukan ' + esc(d.jenis) + '.</span>' +
       '<button class="btn" style="background:#2A1A00" data-act="tutupAlarm">Oke, menuju CSA 46</button></div>';
   }
-  var ok = d.status === 'OK';
-  h += '<div class="card"><p class="lbl">Status screening MPS</p><span class="chip ' + (ok ? 'ok' : 'wrn') + '">' + (ok ? 'Eligible ' : 'Status NOK · ') + esc(d.jenis) + '</span>' +
+  var ok = d.status === 'OK', kMps = '';
+  kMps += '<div class="card"><div style="display:flex;align-items:center;gap:14px"><div style="width:44px;height:44px;border-radius:14px;flex:none;background:' + (ok ? 'var(--okbg)' : 'var(--wrnbg)') + ';display:flex;align-items:center;justify-content:center">' +
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + (ok ? 'var(--okt)' : 'var(--wrnt)') + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path>' + (ok ? '<path d="M9 12l2 2 4-4"></path>' : '<path d="M12 8v5M12 16h.01"></path>') + '</svg></div>' +
+    '<div><p class="lbl">Status screening MPS</p><p style="margin:0;font-size:17px;font-weight:800;color:' + (ok ? 'var(--okt)' : 'var(--wrnt)') + '">' + (ok ? 'Eligible ' : 'NOK · ') + esc(d.jenis) + '</p></div></div>' +
     (ok ? '<p class="muted">Status akhir eligible extend: OK.</p>' : '<p class="muted">Alasan: ' + esc(d.alasan || '-') + '. Diarahkan ke ' + esc(d.jenis) + '.</p>') +
-    '<p class="muted">Data MPS periode ' + esc(d.periode || '-') + ' · Shift ' + esc(d.shift.shift) + ' ' + esc(d.shift.tanggal) + '</p>' + vSyarat(d) + '</div>';
+    '<p class="muted">Data MPS periode ' + esc(d.periode || '-') + ' · Shift ' + esc(d.shift.shift) + ' ' + esc(d.shift.tanggal) + '</p>' + '<details' + (ok ? '' : ' open') + '><summary style="cursor:pointer;font-weight:700;color:var(--prit);min-height:44px;display:flex;align-items:center">Rincian syarat MPS</summary>' + vSyarat(d) + '</details></div>';
   h += '<div class="card"><p class="lbl">Istirahat (data CTMS)</p>' +
     '<div class="row"><input class="in" id="unit" placeholder="Nomor unit DT, cth. 0149" inputmode="numeric" value="' + esc(S.unit) + '" ' + (d.tiket ? 'disabled' : '') + '>' +
     '<button class="btn sek kcl" data-act="cekUnit">Cek</button></div>';
   if (!d.unitNo) h += '<p class="muted">Isi nomor unit yang kamu bawa, lalu tekan Cek.</p>';
   else if (!r || r.total === null) h += '<p class="big">Belum ada data</p><p class="muted">Unit ' + esc(d.unitNo) + ' tidak ada di data CTMS terakhir. Pastikan nomor unit benar atau konfirmasi ke CTMS.</p>';
   else {
-    h += '<p class="big">' + r.total + ' menit</p><span class="chip ' + (cukup ? 'ok' : 'wrn') + '">' + esc(r.status) + '</span>' +
-      '<p class="muted" style="color:' + (cukup ? '#1B6B3E' : '#A1231B') + '">' + (cukup ? 'Sudah memenuhi minimal ' + a.restMin + ' menit.' : 'Wajib istirahat, kurang ' + (a.restMin - r.total) + ' menit lagi.') + '</p>';
+    h += '<div class="ring">' + cincin(r.total, a.restMin, cukup) + '<div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="chip ' + (cukup ? 'ok' : 'wrn') + '">' + esc(r.status) + '</span>' +
+      '<p style="margin:0;font-size:15px;font-weight:700;color:' + (cukup ? 'var(--okt)' : 'var(--txt)') + '">' + (cukup ? 'Sudah cukup, silakan ke CSA 46' : 'Kurang ' + (a.restMin - r.total) + ' menit lagi') + '</p>' +
+      '<p class="muted">Minimal ' + a.restMin + ' menit · unit ' + esc(d.unitNo) + '</p></div></div>';
     r.segmen.forEach(function (s) { h += '<p class="muted">' + esc(s.mulai) + '–' + esc(s.selesai) + ' · ' + esc(s.lokasi) + ' · ' + s.menit + ' m</p>'; });
   }
-  h += ctmsLine(d.ctms) + '</div>';
+  h += ctmsLine(d.ctms) + '</div>' + kMps;
   if (!d.tiket) h += vRestOp(d);
   if (d.tiket) {
     var t = d.tiket;
@@ -312,7 +361,7 @@ function vOperator() {
     var fcOk = !!(S.fc.area && S.fc.foto);
     var boleh = (cukup || S.offline) && S.rit2 && !b.terkunci && !!d.restOp && fcOk;
     if (b.terkunci) {
-      h += '<div class="card" style="border-color:#F3B7B1;background:#FFF6F5"><p class="lbl" style="color:#A1231B">Extend terkunci hari ini</p>' +
+      h += '<div class="card" style="border-color:var(--badl);background:var(--badbg)"><p class="lbl" style="color:var(--badt)">Extend terkunci hari ini</p>' +
         '<p style="margin:0;font-weight:600">Kamu sudah extend ' + b.hari + ' hari berturut-turut di shift ' + esc(d.shift.shift.toLowerCase()) + ' (maksimal ' + b.maks + ' hari).</p>' +
         '<p class="muted">Hari ini tidak bisa mengajukan extend. Kunci terbuka otomatis besok (' + esc(b.bukaLagi) + '), karena hitungan berturut-turut terputus.</p></div>';
     }
@@ -328,19 +377,20 @@ function vOperator() {
       ['Lolos cek kesehatan di CSA 46 (diisi pengawas)', 'Di CSA']
     ];
     h += '<div class="card"><p class="lbl">Form pengajuan extend</p>' +
-      '<p style="margin:0;font-weight:700;border:2px solid #0E5B5B;border-radius:10px;padding:10px 12px;background:#EEF6F5">' + esc(d.jenis) + (ok ? ' (trip panjang)' : ' (trip pendek)') + '</p>' +
+      '<p style="margin:0;font-weight:700;border:2px solid var(--prit);border-radius:12px;padding:10px 12px;background:var(--pribg)">' + esc(d.jenis) + (ok ? ' (trip panjang)' : ' (trip pendek)') + '</p>' +
+      '<div class="row"><span class="muted">Extend berturut-turut</span><span class="titik">' + Array.apply(null, Array(Math.min(10, Number(b.maks) || 5))).map(function (_, i) { return '<i class="' + (i < b.hari ? (b.terkunci ? 'mrh' : 'on') : '') + '"></i>'; }).join('') + '<strong style="font-size:13px;margin-left:4px">' + b.hari + ' dari ' + b.maks + '</strong></span></div>' +
       '<label class="f"><span class="lbl">Gelombang</span><select class="in" id="gel"><option value="1"' + (S.gel === '1' ? ' selected' : '') + '>Gel 1 · parkir ' + esc(a.gel1) + '</option><option value="2"' + (S.gel === '2' ? ' selected' : '') + '>Gel 2 · parkir ' + esc(a.gel2) + '</option></select></label>' +
       '<label class="ck"><input type="checkbox" id="rit2"' + (S.rit2 ? ' checked' : '') + '> Saya sudah menyelesaikan ritase ke-2</label>' +
-      '<div style="border-top:1px solid #E4EAE8;padding-top:8px;display:flex;flex-direction:column;gap:8px"><p class="muted" style="font-weight:600">Fatigue Check</p>' +
+      '<div style="border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px"><p class="muted" style="font-weight:600">Fatigue Check</p>' +
       '<label class="f"><span class="lbl">Area pelaksanaan Fatigue Check</span><select class="in" id="fcArea"><option value="">Pilih area…</option>' +
         (d.areaFc || []).map(function (x) { return '<option' + (S.fc.area === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
       '<div class="foto" style="margin-left:0">' + (S.fc.foto ? '<img src="' + S.fc.foto + '" alt="Foto Fatigue Check">' : '<span class="fkosong">Belum ada foto</span>') +
       '<label class="btn sek kcl fbtn">' + (S.fc.foto ? 'Ganti foto' : 'Ambil foto Fatigue Check') + '<input type="file" accept="image/*" id="fcFoto" hidden></label></div></div>' +
-      '<div style="border-top:1px solid #E4EAE8;padding-top:8px;display:flex;flex-direction:column;gap:4px"><p class="muted" style="font-weight:600">Persyaratan (Standar Parameter EWH)</p>';
-    reqs.forEach(function (q) { h += '<div class="req"><span>' + esc(q[0]) + '</span><strong style="color:' + (q[1] === 'OK' ? '#1B6B3E' : (q[1] === 'Belum' || q[1] === 'Terkunci') ? '#A1231B' : '#4A5956') + '">' + q[1] + '</strong></div>'; });
+      '<div style="border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:4px"><p class="muted" style="font-weight:600">Persyaratan (Standar Parameter EWH)</p>';
+    reqs.forEach(function (q) { h += '<div class="req"><span>' + esc(q[0]) + '</span><strong style="color:' + (q[1] === 'OK' ? 'var(--okt)' : (q[1] === 'Belum' || q[1] === 'Terkunci') ? 'var(--badt)' : 'var(--mut)') + '">' + q[1] + '</strong></div>'; });
     h += '</div><button class="btn" data-act="ajukan"' + (boleh ? '' : ' disabled') + '>Ajukan Extend ' + esc(d.jenis) + '</button>' +
-      (b.terkunci ? '<p class="muted" style="text-align:center;color:#A1231B">Extend terkunci hari ini (' + b.hari + ' hari berturut-turut).</p>' :
-       !d.restOp ? '<p class="muted" style="text-align:center;color:#7A4100">Simpan dulu bukti mulai istirahat (area + foto).</p>' : !fcOk ? '<p class="muted" style="text-align:center;color:#7A4100">Pilih area dan ambil foto Fatigue Check.</p>' : (!cukup && !S.offline) ? '<p class="muted" style="text-align:center;color:#7A4100">Pengajuan dibuka setelah istirahat minimal ' + a.restMin + ' menit.</p>' : !S.rit2 ? '<p class="muted" style="text-align:center;color:#7A4100">Centang ritase ke-2 setelah selesai.</p>' : S.offline ? '<p class="muted" style="text-align:center;color:#7A4100">Tidak ada sinyal: pengajuan disimpan di HP, lalu dicek server (termasuk istirahat) saat terkirim.</p>' : '') + '</div>';
+      (b.terkunci ? '<p class="muted" style="text-align:center;color:var(--badt)">Extend terkunci hari ini (' + b.hari + ' hari berturut-turut).</p>' :
+       !d.restOp ? '<p class="muted" style="text-align:center;color:var(--wrnt)">Simpan dulu bukti mulai istirahat (area + foto).</p>' : !fcOk ? '<p class="muted" style="text-align:center;color:var(--wrnt)">Pilih area dan ambil foto Fatigue Check.</p>' : (!cukup && !S.offline) ? '<p class="muted" style="text-align:center;color:var(--wrnt)">Pengajuan dibuka setelah istirahat minimal ' + a.restMin + ' menit.</p>' : !S.rit2 ? '<p class="muted" style="text-align:center;color:var(--wrnt)">Centang ritase ke-2 setelah selesai.</p>' : S.offline ? '<p class="muted" style="text-align:center;color:var(--wrnt)">Tidak ada sinyal: pengajuan disimpan di HP, lalu dicek server (termasuk istirahat) saat terkirim.</p>' : '') + '</div>';
   }
   h += '<button class="btn sek" data-act="muatOp">Perbarui data</button>';
   h += '<button class="btn sek" data-act="keGantiPin">Ganti PIN</button>';
@@ -359,7 +409,7 @@ function vRestOp(d) {
   }
   var opsi = (d.areaRest || []).map(function (x) { return '<option' + (S.rest.area === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
   h += '<label class="f"><span class="lbl">Area istirahat</span><select class="in" id="restArea"><option value="">Pilih area…</option>' + opsi + '</select></label>';
-  if (!(d.areaRest || []).length) h += '<p class="muted" style="color:#A1231B">Daftar area belum ada. Minta CTMS upload data Volvo Connect atau admin mengisi daftar area.</p>';
+  if (!(d.areaRest || []).length) h += '<p class="muted" style="color:var(--badt)">Daftar area belum ada. Minta CTMS upload data Volvo Connect atau admin mengisi daftar area.</p>';
   h += '<div class="foto" style="margin-left:0">' + (S.rest.foto ? '<img src="' + S.rest.foto + '" alt="Foto mulai istirahat">' : '<span class="fkosong">Belum ada foto</span>') +
     '<label class="btn sek kcl fbtn">' + (S.rest.foto ? 'Ganti foto' : 'Ambil foto istirahat') + '<input type="file" accept="image/*" id="restFoto" hidden></label></div>' +
     '<button class="btn sek" data-act="simpanRest"' + (S.rest.area && S.rest.foto && (d.unitNo || S.unit) ? '' : ' disabled') + '>Simpan bukti istirahat</button>' +
@@ -375,10 +425,10 @@ function vSyarat(d) {
   var st = x.st || {}, bulan = x.bulan === '' ? (x.join ? 999 : null) : Number(x.bulan);
   function baris(judul, data, syarat, status, catatan) {
     var s = String(status || '').toUpperCase(), ok = s === 'OK', nok = s === 'NOK';
-    return '<div style="border:1px solid ' + (nok ? '#F3B7B1' : '#E4EAE8') + ';background:' + (nok ? '#FFF6F5' : '#fff') + ';border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px">' +
+    return '<div style="border:1px solid ' + (nok ? 'var(--badl)' : 'var(--line)') + ';background:' + (nok ? 'var(--badbg)' : '#fff') + ';border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px">' +
       '<div class="row"><strong style="font-size:14px">' + esc(judul) + '</strong><span class="chip ' + (ok ? 'ok' : nok ? 'bad' : 'abu') + '">' + (ok ? 'OK' : nok ? 'NOK' : esc(s || '-')) + '</span></div>' +
       '<p style="margin:0;font-size:14px">' + data + '</p><p class="muted">Syarat: ' + esc(syarat) + '</p>' +
-      (nok && catatan ? '<p class="muted" style="color:#A1231B;font-weight:600">' + catatan + '</p>' : '') + '</div>';
+      (nok && catatan ? '<p class="muted" style="color:var(--badt);font-weight:600">' + catatan + '</p>' : '') + '</div>';
   }
   var h = '<p class="lbl" style="margin-top:6px">Rincian syarat (data MPS)</p>';
   h += baris('Spesifik', esc(d.spesifik || '-'), 'RTP', d.spesifik === 'RTP' ? 'OK' : 'NOK', 'Hanya operator spesifik RTP yang eligible.');
@@ -454,7 +504,7 @@ function vPengawas() {
   if (!d) return '<div class="card"><p class="muted">Memuat data…</p></div>';
   var h = '<div class="row"><h2>Antrian di CSA 46</h2><span class="muted">' + d.pending.length + ' menunggu</span></div>' + ctmsLine(d.ctms);
   S.notifs.forEach(function (n, i) {
-    h += '<div class="notif" role="status"><div><p class="lbl" style="color:#F0B44C">Notifikasi · tiket extend baru</p><p style="margin:0;font-size:14px">' + esc(n.txt) + '</p></div><button class="btn teks" data-act="tutupNotif" data-i="' + i + '">Tutup</button></div>';
+    h += '<div class="notif" role="status"><div><p class="lbl" style="color:var(--acc)">Notifikasi · tiket extend baru</p><p style="margin:0;font-size:14px">' + esc(n.txt) + '</p></div><button class="btn teks" data-act="tutupNotif" data-i="' + i + '">Tutup</button></div>';
   });
   if (!d.pending.length) h += '<div class="card"><p class="muted">Belum ada tiket yang menunggu.</p></div>';
   d.pending.forEach(function (t) {
@@ -467,20 +517,20 @@ function vPengawas() {
     h += '<div class="card" style="gap:10px"><div class="row" style="align-items:flex-start"><div><p style="margin:0;font-size:16px;font-weight:700">' + esc(t.Nama) + '</p>' +
       '<p class="muted">NRP ' + esc(t.NRP) + ' · unit ' + esc(t.UnitNo) + ' · diajukan ' + esc(t.WaktuAjukan.slice(-5)) + (t.TanggalShift !== d.shift.tanggal || t.Shift !== d.shift.shift ? ' (shift lain: ' + esc(t.TanggalShift + ' ' + t.Shift) + ')' : '') + '</p></div>' +
       '<span class="chip abu">' + esc(t.Jenis) + ' · Gel ' + esc(t.Gelombang) + '</span></div>' +
-      '<p class="muted" style="color:' + (ri !== null && ri >= d.aturan.restMin ? '#1B6B3E' : '#A1231B') + '">Istirahat (CTMS): ' + (ri === null ? 'tidak ada data' : ri + ' menit') + ' · saat mengajukan ' + esc(t.IstirahatMenit) + ' menit</p>' +
-      '<p class="muted" style="' + (bt.terkunci ? 'color:#A1231B;font-weight:700' : '') + '">' + (bt.terkunci ? 'Sudah extend ' + bt.hari + ' hari berturut-turut (maksimal ' + bt.maks + '). Tiket harus ditolak.' : 'Extend hari ke-' + (bt.hari + 1) + ' berturut-turut (maksimal ' + bt.maks + ')') + '</p>' +
-      '<div style="background:#F3F7F6;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px"><p class="lbl">Bukti dari operator</p>' +
+      '<p class="muted" style="color:' + (ri !== null && ri >= d.aturan.restMin ? 'var(--okt)' : 'var(--badt)') + '">Istirahat (CTMS): ' + (ri === null ? 'tidak ada data' : ri + ' menit') + ' · saat mengajukan ' + esc(t.IstirahatMenit) + ' menit</p>' +
+      '<p class="muted" style="' + (bt.terkunci ? 'color:var(--badt);font-weight:700' : '') + '">' + (bt.terkunci ? 'Sudah extend ' + bt.hari + ' hari berturut-turut (maksimal ' + bt.maks + '). Tiket harus ditolak.' : 'Extend hari ke-' + (bt.hari + 1) + ' berturut-turut (maksimal ' + bt.maks + ')') + '</p>' +
+      '<div style="background:var(--soft);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px"><p class="lbl">Bukti dari operator</p>' +
       (t.AreaRest ? '<p style="margin:0;font-size:14px">' + esc(t.AreaRest) + ' · mulai ' + esc(String(t.WaktuMulaiRest).slice(-5)) + ' ' + chipCocok(t.areaCocok) + '</p>' +
         '<p class="muted">Lokasi di data CTMS: ' + esc((t.lokasiCtms || []).join(', ') || '-') + '</p>' +
         (t.FotoRest ? '<button class="btn sek kcl" data-act="lihatFoto" data-f="' + esc(t.FotoRest) + '" data-j="' + esc(t.Nama + ' · Foto mulai istirahat') + '">Lihat foto istirahat</button>' : '')
         : '<p class="muted">Tidak ada bukti istirahat.</p>') +
       (t.AreaFC ? '<p style="margin:0;font-size:14px">Fatigue Check: ' + esc(t.AreaFC) + '</p>' + (t.FotoFC ? '<button class="btn sek kcl" data-act="lihatFoto" data-f="' + esc(t.FotoFC) + '" data-j="' + esc(t.Nama + ' · Foto Fatigue Check') + '">Lihat foto Fatigue Check</button>' : '') : '<p class="muted">Tidak ada data Fatigue Check.</p>') + '</div>' +
       '<label class="f"><span class="lbl">Hasil oximeter SpO2 (%)</span><input class="in" type="number" inputmode="numeric" data-pw="' + esc(t.ID) + '" data-k="spo2" value="' + esc(s.spo2) + '" placeholder="cth. 98"></label>' + fotoField(t.ID, 'spo2', s) +
-      (adaSpo2 && !spo2Ok ? '<p class="muted" style="color:#A1231B;font-weight:700">SpO2 harus di atas ' + d.aturan.spo2Min + '%</p>' : '') +
+      (adaSpo2 && !spo2Ok ? '<p class="muted" style="color:var(--badt);font-weight:700">SpO2 harus di atas ' + d.aturan.spo2Min + '%</p>' : '') +
       '<label class="ck"><input type="checkbox" data-pw="' + esc(t.ID) + '" data-k="visual"' + (s.visual ? ' checked' : '') + '> Screening visual wajah OK</label>' + fotoField(t.ID, 'visual', s) +
       '<label class="ck"><input type="checkbox" data-pw="' + esc(t.ID) + '" data-k="stretch"' + (s.stretch ? ' checked' : '') + '> Sudah stretching</label>' + fotoField(t.ID, 'stretch', s) +
       '<label class="ck"><input type="checkbox" data-pw="' + esc(t.ID) + '" data-k="form"' + (s.form ? ' checked' : '') + '> Form kesanggupan ditandatangani</label>' + fotoField(t.ID, 'form', s) +
-      (kurangFoto.length ? '<p class="muted" style="color:#7A4100">Foto bukti wajib sebelum Setujui: ' + kurangFoto.map(function (k) { return FOTO_NAMA[k]; }).join(', ') + '.</p>' : '') +
+      (kurangFoto.length ? '<p class="muted" style="color:var(--wrnt)">Foto bukti wajib sebelum Setujui: ' + kurangFoto.map(function (k) { return FOTO_NAMA[k]; }).join(', ') + '.</p>' : '') +
       '<label class="f"><span class="lbl">Alasan jika ditolak (opsional)</span><input class="in" data-pw="' + esc(t.ID) + '" data-k="alasan" value="' + esc(s.alasan) + '"></label>' +
       '<div class="row"><button class="btn mrh" style="flex:1" data-act="tolak" data-id="' + esc(t.ID) + '">Tolak</button>' +
       '<button class="btn hjau" style="flex:2" data-act="setujui" data-id="' + esc(t.ID) + '"' + (siap ? '' : ' disabled') + '>Setujui</button></div></div>';
@@ -552,7 +602,7 @@ function tabMps(d) {
     '<button class="btn sek" data-act="cekMps">Periksa file</button>';
   if (S.mpsPreview) {
     var p = S.mpsPreview;
-    h += '<div style="background:#EEF6F5;border-radius:10px;padding:10px 12px"><p style="margin:0;font-weight:700">Hasil pemeriksaan: ' + esc(p.nama) + '</p>' +
+    h += '<div style="background:var(--pribg);border-radius:10px;padding:10px 12px"><p style="margin:0;font-weight:700">Hasil pemeriksaan: ' + esc(p.nama) + '</p>' +
       '<p class="muted">' + p.rows.length + ' NRP terbaca · ' + p.rtp + ' RTP · ' + p.ok + ' OK · ' + (p.rtp - p.ok) + ' NOK' + (p.dobel ? ' · ' + p.dobel + ' NRP ganda (dilewati)' : '') + (p.kosong ? ' · ' + p.kosong + ' status kosong/#N/A (dianggap NOK)' : '') + '</p></div>' +
       '<button class="btn" data-act="uploadMps">Simpan &amp; ganti data MPS</button>';
   }
@@ -572,7 +622,7 @@ function vAdmin() {
     h += '<div class="card"><div class="grid"><label class="f"><span class="lbl">Dari tanggal shift</span><input class="in" type="date" id="dari" value="' + esc(d.dari) + '"></label>' +
       '<label class="f"><span class="lbl">Sampai</span><input class="in" type="date" id="sampai" value="' + esc(d.sampai) + '"></label></div>' +
       '<div class="row"><button class="btn sek" style="flex:1" data-act="tampil">Tampilkan</button><button class="btn" style="flex:1" data-act="export">Export Excel</button></div></div>';
-    h += '<div class="grid">' + [['Total tiket', d.hitung.total, '#12211F'], ['Menunggu', d.hitung.Menunggu || 0, '#7A4100'], ['Disetujui', d.hitung.Disetujui || 0, '#1B6B3E'], ['Ditolak', d.hitung.Ditolak || 0, '#A1231B']]
+    h += '<div class="grid">' + [['Total tiket', d.hitung.total, 'var(--txt)'], ['Menunggu', d.hitung.Menunggu || 0, 'var(--wrnt)'], ['Disetujui', d.hitung.Disetujui || 0, 'var(--okt)'], ['Ditolak', d.hitung.Ditolak || 0, 'var(--badt)']]
       .map(function (s) { return '<div class="card" style="gap:2px"><p class="lbl">' + s[0] + '</p><p class="big" style="color:' + s[2] + '">' + s[1] + '</p></div>'; }).join('') + '</div>';
     h += '<div class="scroll"><table><thead><tr><th>Tgl shift</th><th>Shift</th><th>NRP</th><th>Nama</th><th>Unit</th><th>Jenis</th><th>Gel</th><th>Diajukan</th><th>Istirahat</th><th>Area rest</th><th>Area FC</th><th>SpO2</th><th>Status</th><th>Pengawas</th><th>Alasan</th><th>Foto bukti</th></tr></thead><tbody>';
     d.tiket.forEach(function (t) {
@@ -589,7 +639,7 @@ function vAdmin() {
       '<button class="btn sek" data-act="cekMps">Periksa file</button>';
     if (S.mpsPreview) {
       var p = S.mpsPreview;
-      h += '<div style="background:#EEF6F5;border-radius:10px;padding:10px 12px"><p style="margin:0;font-weight:700">Hasil pemeriksaan: ' + esc(p.nama) + '</p>' +
+      h += '<div style="background:var(--pribg);border-radius:10px;padding:10px 12px"><p style="margin:0;font-weight:700">Hasil pemeriksaan: ' + esc(p.nama) + '</p>' +
         '<p class="muted">' + p.rows.length + ' NRP terbaca · ' + p.rtp + ' RTP · ' + p.ok + ' OK · ' + (p.rtp - p.ok) + ' NOK' + (p.dobel ? ' · ' + p.dobel + ' NRP ganda (dilewati)' : '') + (p.kosong ? ' · ' + p.kosong + ' status kosong/#N/A (dianggap NOK)' : '') + '</p></div>' +
         '<button class="btn" data-act="uploadMps">Simpan &amp; ganti data MPS</button>';
     }
@@ -619,7 +669,7 @@ function vAdmin() {
   } else {
     h += '<div class="card"><p class="lbl">Riwayat upload &amp; perubahan</p>';
     if (!d.riwayat.length) h += '<p class="muted">Belum ada.</p>';
-    d.riwayat.forEach(function (r) { h += '<div style="border-bottom:1px solid #E4EAE8;padding:6px 0"><p style="margin:0;font-weight:600">' + esc(r.Jenis) + ' · ' + esc(r.Waktu) + '</p><p class="muted">' + esc(r.Oleh) + ' · ' + esc(r.NamaFile) + ' · ' + esc(r.Jumlah) + (r.Catatan ? ' · ' + esc(r.Catatan) : '') + '</p></div>'; });
+    d.riwayat.forEach(function (r) { h += '<div style="border-bottom:1px solid var(--line);padding:6px 0"><p style="margin:0;font-weight:600">' + esc(r.Jenis) + ' · ' + esc(r.Waktu) + '</p><p class="muted">' + esc(r.Oleh) + ' · ' + esc(r.NamaFile) + ' · ' + esc(r.Jumlah) + (r.Catatan ? ' · ' + esc(r.Catatan) : '') + '</p></div>'; });
     h += '</div>';
   }
   h += '<button class="btn sek" data-act="keGantiPin">Ganti PIN</button>';
@@ -749,6 +799,7 @@ function parseWb(wb) {
 /* ---------- aksi ---------- */
 var ACT = {
   keluar: function () { keluar(); },
+  tema: function () { var g = !temaGelap(); try { localStorage.setItem('ewh_tema', g ? 'gelap' : 'terang'); } catch (e) {} terapkanTema(); },
   login: function (el) {
     var nrp = document.getElementById('nrp').value, pin = document.getElementById('pin').value;
     sedang(el, true);

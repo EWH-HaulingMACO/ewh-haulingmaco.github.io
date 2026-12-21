@@ -1,6 +1,6 @@
 // Menyimpan file aplikasi di HP supaya tetap bisa dibuka tanpa sinyal.
 // Naikkan angka versi kalau file aplikasi diperbarui.
-var CACHE = 'ewh-v1';
+var CACHE = 'ewh-v2';
 var FILES = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 var CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 
