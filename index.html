@@ -609,13 +609,83 @@ function tabMps(d) {
   return h + '</div>';
 }
 
+/* ---------- riwayat extend (dari luar aplikasi) ---------- */
+function tabHist(d) {
+  var x = d.histExt || { total: 0, operator: 0, beruntun: [] }, mx = (d.pengaturan.filter(function (p) { return p.k === 'maxBeruntun'; })[0] || {}).v || 5;
+  var h = '<div class="card"><p class="lbl">Riwayat extend sebelum / di luar aplikasi</p>' +
+    '<p class="muted">Extend yang <strong>tidak</strong> tercatat sebagai tiket di aplikasi (sebelum aplikasi diluncurkan, atau saat extend manual). Data ini ikut dihitung untuk batas <strong>' + esc(mx) + ' hari extend berturut-turut</strong>, tetapi tidak masuk rekap tiket.</p>' +
+    '<p style="margin:0"><strong>' + x.total + '</strong> hari extend · <strong>' + x.operator + '</strong> operator' + (x.dari ? ' · ' + esc(x.dari) + ' s/d ' + esc(x.sampai) : '') + '</p></div>';
+  h += '<div class="card"><p class="lbl">Cara 1 · Upload Excel</p><p class="muted">Satu baris = satu hari operator extend (disetujui). Kolom: <strong>NRP</strong>, <strong>Tanggal Shift</strong>, <strong>Shift</strong> (Siang/Malam), Nama (boleh kosong). Shift malam ditulis dengan tanggal mulai shift (mis. malam 20→21 Des ditulis 20 Des).</p>' +
+    '<button class="btn sek" data-act="templateHist">Unduh contoh format Excel</button>' +
+    '<input type="file" id="fhist" accept=".xlsx,.xls,.xlsm,.csv" class="in" style="padding-top:9px">' +
+    '<label class="f"><span class="lbl">Shift jika kolom Shift tidak ada</span><select class="in" id="hshift"><option>Malam</option><option>Siang</option></select></label>' +
+    '<button class="btn sek" data-act="cekHist">Periksa file</button>';
+  if (S.histPreview) {
+    var p = S.histPreview;
+    h += '<div style="background:var(--pribg);border-radius:12px;padding:10px 12px"><p style="margin:0;font-weight:700">Hasil pemeriksaan: ' + esc(p.nama) + '</p>' +
+      '<p class="muted">' + p.rows.length + ' baris terbaca · ' + p.operator + ' operator' + (p.dari ? ' · ' + esc(p.dari) + ' s/d ' + esc(p.sampai) : '') + (p.salah ? ' · ' + p.salah + ' baris dilewati (NRP/tanggal tidak terbaca)' : '') + '</p></div>' +
+      '<button class="btn" data-act="uploadHist">Simpan riwayat extend</button>';
+  }
+  h += '</div>';
+  h += '<div class="card"><p class="lbl">Cara 2 · Isi manual per operator</p><p class="muted">Contoh: operator sudah extend 3 hari berturut-turut sampai kemarin → isi tanggal kemarin dan jumlah 3.</p><div class="grid">' +
+    '<label class="f"><span class="lbl">NRP operator</span><input class="in" id="mnrp" inputmode="numeric" placeholder="cth. 80010001"></label>' +
+    '<label class="f"><span class="lbl">Shift</span><select class="in" id="mshift"><option>Malam</option><option>Siang</option></select></label>' +
+    '<label class="f"><span class="lbl">Tanggal extend terakhir</span><input class="in" type="date" id="mtgl" value="' + esc(hariSebelumK(d.shift.tanggal, 1)) + '"></label>' +
+    '<label class="f"><span class="lbl">Jumlah hari berturut-turut</span><input class="in" id="mjml" inputmode="numeric" value="1"></label></div>' +
+    '<button class="btn" data-act="manualHist">Tambahkan</button></div>';
+  h += '<div class="card"><p class="lbl">Hitungan extend berturut-turut saat ini</p><p class="muted">Gabungan riwayat di atas + tiket yang disetujui di aplikasi, untuk shift ' + esc(d.shift.tanggal) + '.</p>';
+  if (!x.beruntun.length) h += '<p class="muted">Belum ada operator dengan extend berturut-turut.</p>';
+  else h += '<div class="scroll"><table><thead><tr><th>NRP</th><th>Nama</th><th>Shift</th><th>Berturut-turut</th><th>Status</th><th></th></tr></thead><tbody>' + x.beruntun.map(function (b) {
+    return '<tr><td>' + esc(b.nrp) + '</td><td>' + esc(b.nama) + '</td><td>' + esc(b.shift) + '</td><td>' + b.hari + ' dari ' + b.maks + '</td><td><span class="chip ' + (b.terkunci ? 'bad' : 'ok') + '">' + (b.terkunci ? 'Terkunci' : 'Boleh') + '</span></td>' +
+      '<td><button class="btn sek kcl" data-act="hapusHist" data-nrp="' + esc(b.nrp) + '">Hapus riwayat</button></td></tr>';
+  }).join('') + '</tbody></table></div>';
+  h += (x.total ? '<button class="btn sek" data-act="hapusHist" data-nrp="">Hapus semua riwayat extend</button>' : '') + '</div>';
+  return h;
+}
+function hariSebelumK(tgl, n) { var p = String(tgl).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] - n)).toISOString().slice(0, 10); }
+var BULAN_ = { JAN: 1, FEB: 2, PEB: 2, MAR: 3, APR: 4, MAY: 5, MEI: 5, JUN: 6, JUL: 7, AUG: 8, AGU: 8, AGS: 8, SEP: 9, OCT: 10, OKT: 10, NOV: 11, DEC: 12, DES: 12 };
+function tglIso(v) {
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (typeof v === 'number' && v > 30000 && v < 80000) return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10);
+  var s = String(v || '').trim().toUpperCase(), m, y, mo, dd;
+  if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) { y = +m[1]; mo = +m[2]; dd = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))) { dd = +m[1]; mo = +m[2]; y = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[-\s\/.]*([A-Z]{3})[A-Z]*[-\s\/.,]*(\d{2,4})/)) && BULAN_[m[2]]) { dd = +m[1]; mo = BULAN_[m[2]]; y = +m[3]; }
+  else return '';
+  if (y < 100) y += 2000;
+  if (mo < 1 || mo > 12 || dd < 1 || dd > 31) return '';
+  return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + dd).slice(-2);
+}
+function shiftDari(v, dflt) {
+  var s = String(v || '').trim().toUpperCase();
+  if (/MALAM|NIGHT|^N$|^M$|^2$/.test(s)) return 'Malam';
+  if (/SIANG|PAGI|DAY|^D$|^S$|^1$/.test(s)) return 'Siang';
+  return dflt;
+}
+function parseHist(wb, dflt) {
+  var t = cariTabel(wb, function (h) { return h.indexOf('NRP') >= 0 && h.some(function (x) { return x.indexOf('TANGGAL') >= 0 || x.indexOf('TGL') >= 0 || x === 'DATE'; }); }, 'RIWAYAT');
+  if (!t) throw new Error('Kolom NRP dan Tanggal tidak ditemukan. Gunakan contoh format Excel.');
+  var H = t.head, iN = H.indexOf('NRP'), iT = kol(H, function (x) { return x.indexOf('TANGGAL') >= 0 || x.indexOf('TGL') >= 0 || x === 'DATE'; }),
+    iS = kol(H, function (x) { return x.indexOf('SHIFT') >= 0; }), iNm = kol(H, function (x) { return x === 'NAMA' || x === 'NAME' || x.indexOf('NAMA ') === 0; });
+  var rows = [], salah = 0, op = {}, dari = '', sampai = '';
+  t.rows.slice(t.hi + 1).forEach(function (r) {
+    var nrp = String(r[iN] || '').replace(/\.0+$/, '').trim(); if (!nrp && !r[iT]) return;
+    var tg = tglIso(r[iT]), sh = iS >= 0 ? shiftDari(r[iS], dflt) : dflt;
+    if (!/^\d{5,12}$/.test(nrp) || !tg) { salah++; return; }
+    rows.push([nrp, tg, sh, iNm >= 0 ? String(r[iNm] || '').trim() : '']); op[nrp] = true;
+    if (!dari || tg < dari) dari = tg; if (!sampai || tg > sampai) sampai = tg;
+  });
+  if (!rows.length) throw new Error('Tidak ada baris yang terbaca' + (salah ? ' (' + salah + ' baris NRP/tanggal tidak valid)' : '') + '.');
+  return { rows: rows, salah: salah, operator: Object.keys(op).length, dari: dari, sampai: sampai };
+}
+
 /* ---------- admin ---------- */
 function muatAdmin(dari, sampai) {
   return api('dataAdmin', S.token, dari || '', sampai || '').then(function (d) { S.data = d; render(); }).catch(function (e) { toast(e.message, true); });
 }
 function vAdmin() {
   var d = S.data;
-  var tabs = [['rekap', 'Rekap'], ['mps', 'Upload MPS'], ['pengguna', 'Pengguna'], ['aturan', 'Pengaturan'], ['riwayat', 'Riwayat']];
+  var tabs = [['rekap', 'Rekap'], ['mps', 'Upload MPS'], ['pengguna', 'Pengguna'], ['hist', 'Riwayat extend'], ['aturan', 'Pengaturan'], ['riwayat', 'Log']];
   var h = '<div class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (S.atab === t[0] ? ' on' : '') + '" data-act="atab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   if (!d) return h + '<div class="card"><p class="muted">Memuat data…</p></div>';
   if (S.atab === 'rekap') {
@@ -631,6 +701,8 @@ function vAdmin() {
     h += '</tbody></table></div>' + (d.tiket.length ? '' : '<p class="muted">Belum ada tiket pada rentang tanggal ini.</p>');
   } else if (S.atab === 'mps') {
     h += tabMps(d);
+  } else if (S.atab === 'hist') {
+    h += tabHist(d);
   } else if (S.atab === 'x-mps-lama') {
     h += '<div class="card"><p class="lbl">Data MPS saat ini</p><p style="margin:0">Periode <strong>' + esc(d.mps.periode || '-') + '</strong> · ' + d.mps.total + ' baris · ' + d.mps.rtp + ' operator RTP · ' + d.mps.ok + ' OK (3x Dumping) · ' + (d.mps.rtp - d.mps.ok) + ' NOK (3x Loading)</p></div>';
     h += '<div class="card"><p class="lbl">Upload Excel MPS bulan baru</p><p class="muted">Pilih file DBASE SYARAT EXTEND TRIP. Aplikasi membaca sheet <strong>DBASE</strong>: NRP, Nama, Spesifik, Status Akhir Eligible Extend, dan kolom-kolom kriteria untuk alasan NOK. Hanya kolom itu yang disimpan.</p>' +
@@ -873,6 +945,43 @@ var ACT = {
     var per = document.getElementById('periode').value.trim() || p.periode;
     sedang(el, true);
     api('uploadMps', S.token, p.nama, per, p.rows).then(function (d) { S.data = d; S.mpsPreview = null; render(); toast('Data MPS tersimpan.'); })
+      .catch(function (e) { toast(e.message, true); sedang(el, false); });
+  },
+  templateHist: function () {
+    try {
+      var kemarin = hariSebelumK(S.data.shift.tanggal, 1), wb = XLSX.utils.book_new();
+      var ws = XLSX.utils.aoa_to_sheet([['NRP', 'Nama', 'Tanggal Shift', 'Shift'], ['80010001', 'Contoh Operator', hariSebelumK(kemarin, 2), 'Malam'], ['80010001', 'Contoh Operator', hariSebelumK(kemarin, 1), 'Malam'], ['80010001', 'Contoh Operator', kemarin, 'Malam']]);
+      ws['!cols'] = [{ wch: 12 }, { wch: 24 }, { wch: 14 }, { wch: 8 }];
+      XLSX.utils.book_append_sheet(wb, ws, 'RIWAYAT'); XLSX.writeFile(wb, 'Format_Riwayat_Extend.xlsx');
+    } catch (e) { toast('Unduhan diblokir browser.', true); }
+  },
+  cekHist: function (el) {
+    sedang(el, true);
+    bacaFile(document.getElementById('fhist')).then(function (f) {
+      var p = parseHist(f.wb, document.getElementById('hshift').value); p.nama = f.nama; S.histPreview = p; render();
+    }).catch(function (e) { S.histPreview = null; render(); toast(e.message, true); }).then(function () { sedang(el, false); });
+  },
+  uploadHist: function (el) {
+    var p = S.histPreview; if (!p) return;
+    sedang(el, true);
+    api('uploadRiwayatExtend', S.token, p.nama, p.rows).then(function (d) { S.data = d; S.histPreview = null; render(); toast(d.pesan || 'Riwayat extend tersimpan.'); })
+      .catch(function (e) { toast(e.message, true); sedang(el, false); });
+  },
+  manualHist: function (el) {
+    var nrp = document.getElementById('mnrp').value.trim(), tg = document.getElementById('mtgl').value, sh = document.getElementById('mshift').value, j = Number(document.getElementById('mjml').value);
+    if (!/^\d{5,12}$/.test(nrp)) return toast('Isi NRP operator dengan benar.', true);
+    if (!tg) return toast('Isi tanggal extend terakhir.', true);
+    if (!(j >= 1 && j <= 31)) return toast('Jumlah hari 1 sampai 31.', true);
+    var rows = []; for (var i = 0; i < j; i++) rows.push([nrp, hariSebelumK(tg, i), sh, '']);
+    sedang(el, true);
+    api('uploadRiwayatExtend', S.token, 'Input manual', rows).then(function (d) { S.data = d; render(); toast(d.pesan || 'Tersimpan.'); })
+      .catch(function (e) { toast(e.message, true); sedang(el, false); });
+  },
+  hapusHist: function (el) {
+    var nrp = el.dataset.nrp || '';
+    if (!confirm(nrp ? 'Hapus semua riwayat extend (dari upload/manual) untuk NRP ' + nrp + '? Tiket di aplikasi tidak ikut terhapus.' : 'Hapus SEMUA riwayat extend hasil upload/manual? Tiket di aplikasi tidak ikut terhapus.')) return;
+    sedang(el, true);
+    api('hapusRiwayatExtend', S.token, nrp).then(function (d) { S.data = d; render(); toast('Riwayat extend dihapus.'); })
       .catch(function (e) { toast(e.message, true); sedang(el, false); });
   },
   editUser: function (el) { var u = S.data.pengguna.filter(function (x) { return x.nrp === el.dataset.nrp; })[0]; S.edit = u; render(); },
